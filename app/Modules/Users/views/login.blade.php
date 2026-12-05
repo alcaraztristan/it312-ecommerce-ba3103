@@ -18,7 +18,7 @@
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Remember me</label>
         <button class="w-full bg-gray-900 text-white rounded py-2">Login</button>
     </form>
-    {{-- TODO (Users team): "Forgot password?" link --}}
+    <p class="text-sm mt-4"><a href="{{ route('password.request') }}" class="underline">Forgot password?</a></p>
     <p class="text-sm mt-4">No account? <a href="{{ route('register') }}" class="underline">Register</a></p>
 </div>
 @endsection
