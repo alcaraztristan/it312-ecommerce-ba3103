@@ -9,7 +9,7 @@
 | | |
 | --- | --- |
 | Group GitHub account | invited by school email |
-| Members | 4 (names are in the class tracker) |
+| Members | Nirro Gabriel Belarmino (@nirrogabriel11); Jim Gabriel Casalla (@mellowchi); Kristine Katigbak (@gitty-tine); Kyle Cedrick Villajin (@kylevillajin) |
 
 ## Scope
 Keeps `products.stock` correct: deducts on orders, restores on cancellation, records every change, alerts on low stock, and lets admins restock or correct stock. **The only module allowed to change `products.stock`.**
@@ -26,10 +26,10 @@ Keeps `products.stock` correct: deducts on orders, restores on cancellation, rec
 > - [x] Low-stock threshold in `config/inventory.php` (`LOW_STOCK_THRESHOLD`, default 5) and `lowStock()`
 
 **Your work: Must items (graded)**
-- [ ] 1. `restoreStock()`: add quantities back, record `cancel` movements, run only once per order
-- [ ] 2. Fire `StockLow` when a sale takes a product to or below the threshold
-- [ ] 3. Admin stock page (`/admin/inventory`): every product's stock with a restock form that records a `restock` movement
-- [ ] 4. Feature tests: order deducts, cancel restores once, restock adds, `StockLow` fires (`Event::fake()`)
+- [x] 1. `restoreStock()`: add quantities back, record `cancel` movements, run only once per order
+- [x] 2. Fire `StockLow` when a sale takes a product to or below the threshold
+- [x] 3. Admin stock page (`/admin/inventory`): every product's stock with a restock form that records a `restock` movement
+- [x] 4. Feature tests: order deducts, cancel restores once, restock adds, `StockLow` fires (`Event::fake()`)
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Per-product stock history page
@@ -39,7 +39,7 @@ Keeps `products.stock` correct: deducts on orders, restores on cancellation, rec
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
 | `deductStock` | `Order $order` | `void` | Done |
-| `restoreStock` | `Order $order` | `void` | **Must 1** |
+| `restoreStock` | `Order $order` | `void` | Done |
 | `lowStock` | — | `Collection` of `Product` | Done |
 
 ## Events
@@ -60,13 +60,15 @@ Keeps `products.stock` correct: deducts on orders, restores on cancellation, rec
 The low-stock threshold is a setting, not a column: `config('inventory.low_stock_threshold')`, set by `LOW_STOCK_THRESHOLD` in `.env`.
 
 ## Routes
-None yet.
+| GET | `/admin/inventory` | `InventoryController@index` | auth, admin |
+| POST | `/admin/inventory/{product}/restock` | `InventoryController@restock` | auth, admin |
 
 ## Setup and testing
-- Manual test: note a product's stock, place an order for 2, check the stock dropped by 2 and a `stock_movements` row exists
-- Automated tests:
+- Manual test: note a product's stock; place an order for 2 and verify stock drops by 2 with a `sale` movement; cancel the order and verify stock is restored once with a `cancel` movement; restock from `/admin/inventory` and verify the stock and `restock` movement.
+- Automated tests: `php artisan test` — 66 passed, 1 skipped.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-11 | Completed stock restoration, low-stock alerts, admin restocking, and feature tests; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |

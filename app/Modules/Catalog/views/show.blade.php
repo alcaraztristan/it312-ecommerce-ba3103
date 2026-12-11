@@ -42,6 +42,7 @@
         @else
             <a href="{{ route('login') }}" class="underline">Log in to buy</a>
         @endauth
+        @includeIf('cart::partials.wishlist-button', ['product' => $product])
     </div>
 </div>
 
