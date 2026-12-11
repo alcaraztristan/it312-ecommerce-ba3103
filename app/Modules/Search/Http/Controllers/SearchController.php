@@ -4,6 +4,7 @@ namespace App\Modules\Search\Http\Controllers;
 
 use App\Contracts\SearchServiceInterface;
 use App\Http\Controllers\Controller;
+use App\Modules\Search\Services\SearchService;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
@@ -18,5 +19,17 @@ class SearchController extends Controller
         $products = $search->search($query, $filters);
 
         return view('search::index', compact('products', 'query'));
+    }
+
+    public function suggestions(Request $request, SearchService $search)
+    {
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $query = trim($validated['q'] ?? '');
+
+        return response()->json([
+            'suggestions' => $search->suggestions($query),
+        ]);
     }
 }
