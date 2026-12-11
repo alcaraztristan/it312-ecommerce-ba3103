@@ -5,6 +5,7 @@ use App\Modules\Users\Http\Controllers\AuthController;
 use App\Modules\Users\Http\Controllers\PasswordResetController;
 use App\Modules\Users\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Modules\Users\Http\Controllers\UserAdminController;
 
 // Users team - Users & Auth
 
@@ -28,4 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/password', [ProfileController::class, 'updatePassword'])->name('account.password');
     Route::resource('/account/addresses', AddressController::class)
         ->except('show');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [UserAdminController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/role', [UserAdminController::class, 'updateRole'])->name('users.role');
 });
