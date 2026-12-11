@@ -6,7 +6,7 @@
 ## Team — Group 7
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
+| Group GitHub account | [@ecuz1272-tech](https://github.com/ecuz1272-tech) |
 | Members | 3 (names are in the class tracker) |
 
 ## Scope
@@ -23,8 +23,8 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 > - [x] `CartService::getItems()`, `getSubtotal()`, `clear()`
 
 **Your work: Must items (graded)**
-- [ ] 1. Stock check when adding (`CatalogServiceInterface::isAvailable`)
-- [ ] 2. Update quantity, with ownership check
+- [x] 1. Stock check when adding (`CatalogServiceInterface::isAvailable`)
+- [x] 2. Update quantity, with ownership check
 - [ ] 3. Remove item, with ownership check
 - [ ] 4. Wishlist: add/remove on the product page and a wishlist page + feature tests (stock limit, another user's item gives 403)
 
@@ -61,12 +61,17 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 | --- | --- | --- | --- |
 | GET | `/cart` | `CartController@index` | auth |
 | POST | `/cart/{product}` | `CartController@add` | auth |
+| PATCH | `/cart/items/{item}` | `CartController@update` | auth |
 
 ## Setup and testing
 - Manual test: log in as `customer@shop.test`, add two products, open `/cart`
-- Automated tests:
+- Automated tests: `php artisan test tests/Feature/Cart`
+- Stock tests cover successful additions, rejection when the combined quantity exceeds stock, and acceptance when the combined quantity exactly equals stock. They also verify that cart additions do not deduct inventory.
+- Quantity tests cover successful updates, recalculated subtotals, stock limits, invalid quantities, and HTTP 403 when another customer attempts an update. Rejected updates preserve the saved quantity.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-11 | Add stock validation for combined cart quantities and three feature tests | #81 | @ecuz1272-tech |
+| 2026-12-11 | Add quantity update form, ownership and stock checks, and four feature tests | #81 | @ecuz1272-tech |
