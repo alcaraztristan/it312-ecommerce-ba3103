@@ -26,4 +26,28 @@ class SearchService implements SearchServiceInterface
 
         return $products->latest()->paginate($perPage)->withQueryString();
     }
+
+    public function suggestions(string $query): array
+    {
+        $query = trim($query);
+        if (mb_strlen($query) < 2 || mb_strlen($query) > 100) {
+            return [];
+        }
+
+        // Treat SQL wildcard characters as literal search text.
+        $pattern = '%'.mb_strtolower(str_replace(
+            ['!', '%', '_'],
+            ['!!', '!%', '!_'],
+            $query
+        )).'%';
+
+        return Product::active()
+            ->select('name')
+            ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern])
+            ->distinct()
+            ->orderBy('name')
+            ->limit(8)
+            ->pluck('name')
+            ->all();
+    }
 }
