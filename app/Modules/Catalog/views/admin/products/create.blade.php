@@ -57,6 +57,21 @@
             @error('image') <p class="text-sm text-red-700 mt-1">{{ $message }}</p> @enderror
         </div>
 
+        <div>
+            <label for="gallery_images" class="block font-medium mb-1">Gallery images (optional)</label>
+            <input id="gallery_images" name="gallery_images[]" type="file" multiple
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="gallery-images-help"
+                   @if ($errors->has('gallery_images') || $errors->has('gallery_images.*')) aria-invalid="true" @endif
+                   class="w-full border rounded px-3 py-2">
+            <p id="gallery-images-help" class="text-sm text-gray-600 mt-1">Choose up to 10 additional JPG or PNG images, up to 2 MB each. Hold Ctrl to select multiple files. If validation fails, choose the files again before submitting.</p>
+            @error('gallery_images') <p class="text-sm text-red-700 mt-1">{{ $message }}</p> @enderror
+            @foreach ($errors->get('gallery_images.*') as $messages)
+                @foreach ($messages as $message)
+                    <p class="text-sm text-red-700 mt-1">{{ $message }}</p>
+                @endforeach
+            @endforeach
+        </div>
+
         <div class="grid sm:grid-cols-2 gap-5">
             <div>
                 <label for="price" class="block font-medium mb-1">Price (PHP)</label>

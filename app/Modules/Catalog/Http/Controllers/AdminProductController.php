@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -70,28 +71,55 @@ class AdminProductController extends Controller
     private function saveProduct(Product $product, array $data): void
     {
         $upload = $data['image'] ?? null;
-        unset($data['image']);
+        $galleryUploads = $data['gallery_images'] ?? [];
+        unset($data['image'], $data['gallery_images']);
         $oldImage = $product->image;
         $newImage = null;
-
-        if ($upload !== null) {
-            $newImage = $upload->store('products', 'public');
-            if ($newImage === false) {
-                throw ValidationException::withMessages(['image' => 'The image could not be saved. Please try again.']);
-            }
-            $data['image'] = $newImage;
-        }
+        $newPaths = [];
 
         try {
-            $product->fill($data)->save();
+            if ($upload !== null) {
+                $newImage = $upload->store('products', 'public');
+                if ($newImage === false) {
+                    throw ValidationException::withMessages(['image' => 'The image could not be saved. Please try again.']);
+                }
+                $newPaths[] = $newImage;
+                $data['image'] = $newImage;
+            }
+
+            $galleryPaths = [];
+            foreach ($galleryUploads as $index => $galleryUpload) {
+                $path = $galleryUpload->store('products', 'public');
+                if ($path === false) {
+                    throw ValidationException::withMessages([
+                        "gallery_images.$index" => 'The image could not be saved. Please try again.',
+                    ]);
+                }
+                $newPaths[] = $path;
+                $galleryPaths[] = $path;
+            }
+
+            DB::transaction(function () use ($product, $data, $galleryPaths) {
+                $product->fill($data)->save();
+
+                $lastOrder = $product->images()->max('sort_order');
+                $nextOrder = $lastOrder === null ? 0 : $lastOrder + 1;
+                foreach ($galleryPaths as $path) {
+                    $product->images()->create([
+                        'path' => $path,
+                        'sort_order' => $nextOrder++,
+                    ]);
+                }
+            });
         } catch (\Throwable $exception) {
-            if ($newImage !== null) {
-                Storage::disk('public')->delete($newImage);
+            // Database rollback does not remove files, so clean up this request's uploads.
+            if ($newPaths !== []) {
+                Storage::disk('public')->delete($newPaths);
             }
             throw $exception;
         }
 
-        // Remove a replaced upload only after its new database record is saved.
+        // Remove a replaced main image only after the database transaction succeeds.
         if ($newImage !== null && $oldImage && str_starts_with($oldImage, 'products/')) {
             Storage::disk('public')->delete($oldImage);
         }
@@ -106,6 +134,8 @@ class AdminProductController extends Controller
             'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
             'is_active' => ['required', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:2048'],
+            'gallery_images' => ['nullable', 'array', 'max:10'],
+            'gallery_images.*' => ['required', 'image', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:2048'],
         ];
         if ($creating) {
             $rules['stock'] = ['required', 'integer', 'min:0', 'max:2147483647'];
