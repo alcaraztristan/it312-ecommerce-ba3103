@@ -28,7 +28,7 @@ Categories, product listing, product detail page, and admin product management w
 - [x] 1. Category page (`/categories/{slug}`) and working links in the sidebar
 - [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
-- [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
+- [x] 4. Admin category create, edit, delete + feature tests for the admin pages
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Multiple images per product
@@ -64,6 +64,12 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/admin/categories` | `AdminCategoryController@index` | auth, admin |
+| GET | `/admin/categories/create` | `AdminCategoryController@create` | auth, admin |
+| POST | `/admin/categories` | `AdminCategoryController@store` | auth, admin |
+| GET | `/admin/categories/{category}/edit` | `AdminCategoryController@edit` | auth, admin |
+| PUT/PATCH | `/admin/categories/{category}` | `AdminCategoryController@update` | auth, admin |
+| DELETE | `/admin/categories/{category}` | `AdminCategoryController@destroy` | auth, admin |
 | GET | `/categories/{category:slug}` | `ProductController@category` | — |
 | GET | `/admin/products` | `AdminProductController@index` | auth, admin |
 | GET | `/admin/products/create` | `AdminProductController@create` | auth, admin |
@@ -75,6 +81,12 @@ Categories, product listing, product detail page, and admin product management w
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
+- Admin category manual test: log in as `admin@shop.test`, open `/admin/categories`, create a category with an optional parent, edit its name/parent, and delete it when it has no products.
+- Validation: name required (maximum 200 characters); parent must exist and cannot be the category itself or a descendant. Slugs are generated from names, with numeric suffixes for duplicates; renaming updates the slug.
+- Deletion is blocked for categories with any products, including inactive ones. Deleting an empty parent preserves its children as top-level categories, using the existing foreign key behavior.
+- Guests are redirected to login; customers receive 403. Forms preserve valid input after validation errors. The category list is paginated at 12 rows.
+- Automated tests: `php artisan test tests/Feature/Catalog/AdminCategoryTest.php` (10 passed, 94 assertions).
+- Historical admin-category suite before integration: `php artisan test` (72 passed, 1 intentionally skipped integration test, 2026-12-10).
 - Category page manual test: click a category in the product sidebar; verify the category heading and matching products. An unknown category slug returns 404.
 - Automated tests: `php artisan test tests/Feature/Catalog/CategoryPageTest.php` (5 tests: sidebar slug links, category heading and active-product isolation, pagination, empty category, unknown slug).
 - Historical category-page suite before integration: `php artisan test` (67 passed, 1 intentionally skipped integration test on 2026-12-10).
@@ -89,5 +101,6 @@ Categories, product listing, product detail page, and admin product management w
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 4: protected admin category list/create/edit/delete, parent validation and cycle prevention, unique generated slugs, product deletion protection, and 10 feature tests | #53 | @SheenaLei |
 | 2026-12-10 | Implement Must 1: category route and page with active products, pagination, sidebar links and selected category heading; add 5 feature tests | #48 | @SheenaLei |
 | 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | #57 | JOHN MARIE GOMEZ (@24-77400-design) |
