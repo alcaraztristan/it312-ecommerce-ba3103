@@ -116,6 +116,16 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
   - Verified on the Task 1 code with PHP 8.6.0 and an isolated SQLite test database: 10 return-page cases passed (88 assertions); full suite 72 passed, 1 skipped (323 assertions).
   - These tests create saved payment records directly; gateway webhook processing is covered by the later tasks.
 
+## Online checkout tests
+File: tests/Feature/Payments/OnlineCheckoutTest.php
+
+Uses Http::fake() to simulate gateway responses.
+Checks that online checkout creates a pending payment with the correct amount.
+Checks the gateway request, saved checkout reference and URL, and customer redirect.
+Checks that a gateway error leaves the order and payment pending.
+
+Run: php artisan test --filter=OnlineCheckoutTest
+
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
@@ -125,3 +135,4 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
 | 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
+| 2026-12-11 | Add online checkout feature tests using Http::fake() | #86 | DAN MAR CHERRUBIN REYES |

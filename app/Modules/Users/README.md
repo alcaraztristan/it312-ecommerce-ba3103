@@ -31,7 +31,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Email verification
-- [ ] Admin user list with role change
+- [x] Admin user list with role change
 
 ## Interface provided — `App\Contracts\UserServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -68,11 +68,13 @@ None.
 | GET/POST | `/forgot-password` | `PasswordResetController@showForgotForm` / `sendResetLink` | guest |
 | GET | `/reset-password/{token}` | `PasswordResetController@showResetForm` | guest |
 | POST | `/reset-password` | `PasswordResetController@reset` | guest |
+| GET | `/admin/users` | `UserAdminController@index` | auth, admin |
+| PATCH | `/admin/users/{user}/role` | `UserAdminController@updateRole` | auth, admin |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests: `php artisan test --filter=AddressBookTest`, `--filter=UserDefaultAddressTest`, `--filter=PasswordResetTest`, `--filter=ProfileTest` and `--filter=AuthTest`
+- Automated tests: `php artisan test --filter=AddressBookTest`, `--filter=UserDefaultAddressTest`, `--filter=PasswordResetTest`, `--filter=ProfileTest` and `--filter=AuthTest`and `--filter=AdminUserListTest`
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -83,3 +85,4 @@ None.
 | 2026-12-03 | Forgot and reset password, with tests | #40 | Sonn Ivan Añes |
 | 2026-12-03 | Profile page (name, email, password), with tests | #41 | Sonn Ivan Añes |
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
+| 2026-12-11 | Admin user list with role change, with tests | #85 | Sonn Ivan Añes |
