@@ -27,7 +27,7 @@ Categories, product listing, product detail page, and admin product management w
 **Your work: Must items (graded)**
 - [x] 1. Category page (`/categories/{slug}`) and working links in the sidebar
 - [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
-- [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
+- [x] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
 - [x] 4. Admin category create, edit, delete + feature tests for the admin pages
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -98,13 +98,20 @@ Categories, product listing, product detail page, and admin product management w
 - Validation: existing category required; name required (maximum 200 characters); price greater than zero with at most 2 decimal places; starting stock a non-negative integer on creation. Slugs are generated from names with numeric suffixes for duplicates and updated when a product is renamed.
 - The admin list includes active and inactive products, paginated at 12 rows. Deactivation preserves the product record. Edit never changes existing stock; Inventory owns subsequent stock changes.
 - All admin product routes require authentication and the admin role. Customers receive 403; guests are redirected to login. Forms retain valid values after validation errors.
-- Automated tests: `php artisan test tests/Feature/Catalog/AdminProductTest.php` (11 passed, 133 assertions).
+- Automated tests: `php artisan test tests/Feature/Catalog/AdminProductTest.php` (11 passed, 134 assertions).
+- Image uploads: run `php artisan storage:link` once to expose public uploads. Admin Create and Edit forms accept an optional JPG/JPEG or PNG image up to 2 MB, stored with a generated filename in `storage/app/public/products`. Forms use multipart encoding.
+- Image display: `Product::imageUrl()` resolves stored paths through `/storage/`, preserves existing HTTP/HTTPS image URLs, and returns a placeholder when no image is set. Edit shows a current-image preview.
+- Replacement: leaving the upload blank preserves the existing image. A replaced upload is deleted only after the new record is saved; a failed database save removes the newly uploaded file. Invalid input leaves the current file untouched.
+- Upload manual test: log in as admin, edit a product, select a JPG/PNG within 2 MB, save, then verify the image on Edit and the public product page. Try an oversized or unsupported file and check the validation message.
+- Image tests: `php artisan test tests/Feature/Catalog/ProductImageUploadTest.php` (10 passed, 80 assertions; fake public storage and in-memory database).
+- Historical image-upload suite before integration: `php artisan test` (83 passed, 1 intentionally skipped integration test, 2026-12-10).
 - Historical admin-product suite before integration: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 3: optional validated JPG/PNG uploads up to 2 MB, public-storage image URLs, create/edit inputs and preview, replacement cleanup, and 10 upload tests; builds on admin product management in PR #57 | #59 | JOHN MARIE GOMEZ (@24-77400-design) |
 | 2026-12-10 | Add Related products bonus: up to 4 active same-category products with linked cards, current product exclusion, empty-section handling, and 5 feature tests | #55 | @SheenaLei |
 | 2026-12-10 | Implement Must 4: protected admin category list/create/edit/delete, parent validation and cycle prevention, unique generated slugs, product deletion protection, and 10 feature tests | #53 | @SheenaLei |
 | 2026-12-10 | Implement Must 1: category route and page with active products, pagination, sidebar links and selected category heading; add 5 feature tests | #48 | @SheenaLei |
