@@ -26,7 +26,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
             @if (count($nextStatuses) > 0)
-                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2">
+                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2" onsubmit="return this.status.value !== 'cancelled' || confirm('Cancel this order?');">
                     @csrf
                     @method('PATCH')
                     <select name="status" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm capitalize bg-white focus:border-gray-900 focus:outline-none">
