@@ -12,7 +12,7 @@
 | Members | 3 (names are in the class tracker) |
 
 ## Scope
-Categories, product listing, product detail page, and admin product management with image upload. Owner of the `products` and `categories` tables.
+Categories, product listing, product detail page, and admin product management with main-image and gallery uploads. Owner of the `products`, `categories`, and `product_images` tables.
 
 ## Progress
 **Difficulty:** Medium–easy · starter about 25% done
@@ -31,7 +31,7 @@ Categories, product listing, product detail page, and admin product management w
 - [x] 4. Admin category create, edit, delete + feature tests for the admin pages
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Multiple images per product
+- [x] Multiple images per product
 - [x] "Related products" on the product page
 
 ## Interface provided — `App\Contracts\CatalogServiceInterface`
@@ -56,6 +56,7 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- |
 | `categories` (core) | name, slug, parent_id | `database/migrations/2026_01_01_000100_create_catalog_tables.php` |
 | `products` (core) | category_id, name, slug, description, price, stock, image, is_active | same file |
+| `product_images` | id, product_id (foreign key, cascade on delete), path, sort_order, timestamps | `app/Modules/Catalog/database/migrations/2026_12_10_134616_create_product_images_table.php` |
 
 `stock` is changed only by Inventory team. The admin form may set the starting stock when a product is created.
 
@@ -104,6 +105,14 @@ Categories, product listing, product detail page, and admin product management w
 - Replacement: leaving the upload blank preserves the existing image. A replaced upload is deleted only after the new record is saved; a failed database save removes the newly uploaded file. Invalid input leaves the current file untouched.
 - Upload manual test: log in as admin, edit a product, select a JPG/PNG within 2 MB, save, then verify the image on Edit and the public product page. Try an oversized or unsupported file and check the validation message.
 - Image tests: `php artisan test tests/Feature/Catalog/ProductImageUploadTest.php` (10 passed, 80 assertions; fake public storage and in-memory database).
+- Gallery setup: run `php artisan migrate` to create `product_images`. This branch builds on image upload PR #59 and admin product management PR #57; merge those dependencies first.
+- Gallery uploads: Create and Edit accept optional `gallery_images[]`, up to 10 additional JPG/JPEG or PNG files per submission, at most 2 MB per file. Hold Ctrl in the file picker to select multiple files. After validation errors, select files again.
+- Gallery storage and ordering: `Product::images()` returns `ProductImage` records ordered by `sort_order`, then ID. Paths point to generated filenames in public `products/` storage. `ProductImage::imageUrl()` resolves each path through `/storage/`. Existing gallery images are kept on Edit; new images are appended in selection order.
+- Gallery display: Edit previews existing images. The public product page shows a "More product images" section only when gallery images exist; each image links to its full-size file. The main image remains separate.
+- Gallery save failures: product and gallery database changes use one transaction. If saving fails, new files are removed and existing images remain. Invalid files reject the request before any uploads are saved.
+- Gallery manual test: create or edit a product with two additional JPG/PNG files, save, and check both Edit previews and the public gallery. Add another image and verify it follows the existing images. Save without files and verify existing images remain. Try an unsupported file, a file over 2 MB, or more than 10 files and check validation.
+- Gallery tests: `php artisan test tests/Feature/Catalog/MultipleProductImagesTest.php` (10 passed, 101 assertions; includes uploads, limits, append order, retained images, access restrictions, public display, validation messages, and transaction rollback).
+- Historical gallery suite before integration: `php artisan test` (93 passed, 1 skipped integration test, 550 assertions, 2026-12-10).
 - Historical image-upload suite before integration: `php artisan test` (83 passed, 1 intentionally skipped integration test, 2026-12-10).
 - Historical admin-product suite before integration: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
 
@@ -111,6 +120,7 @@ Categories, product listing, product detail page, and admin product management w
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Add multiple product images: ordered gallery table and models, validated Create/Edit uploads, previews, public gallery, transactional cleanup, and 10 feature tests; depends on PR #59 (which depends on #57) | #61 | JOHN MARIE GOMEZ (@24-77400-design) |
 | 2026-12-10 | Implement Must 3: optional validated JPG/PNG uploads up to 2 MB, public-storage image URLs, create/edit inputs and preview, replacement cleanup, and 10 upload tests; builds on admin product management in PR #57 | #59 | JOHN MARIE GOMEZ (@24-77400-design) |
 | 2026-12-10 | Add Related products bonus: up to 4 active same-category products with linked cards, current product exclusion, empty-section handling, and 5 feature tests | #55 | @SheenaLei |
 | 2026-12-10 | Implement Must 4: protected admin category list/create/edit/delete, parent validation and cycle prevention, unique generated slugs, product deletion protection, and 10 feature tests | #53 | @SheenaLei |

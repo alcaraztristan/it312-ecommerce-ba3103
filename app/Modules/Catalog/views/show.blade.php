@@ -4,7 +4,26 @@
 
 @section('content')
 <div class="grid md:grid-cols-2 gap-8 bg-white rounded shadow p-6">
-    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full rounded">
+    <div>
+        <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full rounded">
+
+        @if ($product->images->isNotEmpty())
+            <section class="mt-4" aria-labelledby="product-gallery-heading">
+                <h2 id="product-gallery-heading" class="font-semibold mb-2">More product images</h2>
+                <p class="text-sm text-gray-600 mb-3">Select an image to view it at full size.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    @foreach ($product->images as $galleryImage)
+                        <a href="{{ $galleryImage->imageUrl() }}"
+                           class="block rounded border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                            <img src="{{ $galleryImage->imageUrl() }}"
+                                 alt="{{ $product->name }} — gallery image {{ $loop->iteration }}"
+                                 loading="lazy" class="w-full h-36 object-contain rounded">
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
 
     <div>
         <p class="text-sm text-gray-500">{{ $product->category->name }}</p>
