@@ -54,4 +54,4 @@ Integration tests written, review comments, merge history, release notes and dem
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-11 | Document Group 1 shared fork workflow, collaborator handles, and Pint CI status | TBD | @Cof-kel |
+| 2026-12-11 | Document Group 1 shared fork workflow, collaborator handles, and Pint CI status | #75 | @Cof-kel |
