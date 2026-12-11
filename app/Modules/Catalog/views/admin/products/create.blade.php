@@ -13,7 +13,7 @@
     <a href="{{ route('admin.products.index') }}" class="text-sm underline">Back to products</a>
     <h1 class="text-2xl font-bold mt-2 mb-6">Create product</h1>
 
-    <form method="POST" action="{{ route('admin.products.store') }}" class="bg-white rounded shadow p-6 space-y-5">
+    <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" class="bg-white rounded shadow p-6 space-y-5">
         @csrf
 
         <div>
@@ -46,6 +46,15 @@
             <textarea id="description" name="description" rows="4" maxlength="10000"
                       class="w-full border rounded px-3 py-2">{{ $formValue('description') }}</textarea>
             @error('description') <p class="text-sm text-red-700 mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label for="image" class="block font-medium mb-1">Product image (optional)</label>
+            <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                   aria-describedby="image-help" @error('image') aria-invalid="true" @enderror
+                   class="w-full border rounded px-3 py-2">
+            <p id="image-help" class="text-sm text-gray-600 mt-1">JPG or PNG, up to 2 MB. If validation fails, choose the file again before submitting.</p>
+            @error('image') <p class="text-sm text-red-700 mt-1">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid sm:grid-cols-2 gap-5">

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AdminProductController extends Controller
 {
@@ -29,7 +31,7 @@ class AdminProductController extends Controller
     {
         $data = $this->validatedProduct($request, true);
         $data['slug'] = $this->uniqueSlug($data['name']);
-        Product::create($data);
+        $this->saveProduct(new Product, $data);
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product created successfully.');
@@ -50,7 +52,7 @@ class AdminProductController extends Controller
         }
 
         // Existing stock is owned by Inventory; only validated catalog fields are updated.
-        $product->update($data);
+        $this->saveProduct($product, $data);
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product updated successfully.');
@@ -65,6 +67,36 @@ class AdminProductController extends Controller
             ->with('success', 'Product deactivated successfully.');
     }
 
+    private function saveProduct(Product $product, array $data): void
+    {
+        $upload = $data['image'] ?? null;
+        unset($data['image']);
+        $oldImage = $product->image;
+        $newImage = null;
+
+        if ($upload !== null) {
+            $newImage = $upload->store('products', 'public');
+            if ($newImage === false) {
+                throw ValidationException::withMessages(['image' => 'The image could not be saved. Please try again.']);
+            }
+            $data['image'] = $newImage;
+        }
+
+        try {
+            $product->fill($data)->save();
+        } catch (\Throwable $exception) {
+            if ($newImage !== null) {
+                Storage::disk('public')->delete($newImage);
+            }
+            throw $exception;
+        }
+
+        // Remove a replaced upload only after its new database record is saved.
+        if ($newImage !== null && $oldImage && str_starts_with($oldImage, 'products/')) {
+            Storage::disk('public')->delete($oldImage);
+        }
+    }
+
     private function validatedProduct(Request $request, bool $creating = false): array
     {
         $rules = [
@@ -73,6 +105,7 @@ class AdminProductController extends Controller
             'description' => ['nullable', 'string', 'max:10000'],
             'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
             'is_active' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:2048'],
         ];
         if ($creating) {
             $rules['stock'] = ['required', 'integer', 'min:0', 'max:2147483647'];
