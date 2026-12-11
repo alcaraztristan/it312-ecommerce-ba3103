@@ -32,7 +32,7 @@ Categories, product listing, product detail page, and admin product management w
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Multiple images per product
-- [ ] "Related products" on the product page
+- [x] "Related products" on the product page
 
 ## Interface provided — `App\Contracts\CatalogServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -81,6 +81,10 @@ Categories, product listing, product detail page, and admin product management w
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
+- Related products manual test: open `/products/abaca-placemat-set` and scroll below Reviews. Verify that Banig Table Runner and Rattan Fruit Basket appear and their cards open the matching product pages.
+- Related products behavior: up to 4 active products from the same category, excluding the current product, ordered newest first with descending ID for ties. The section is hidden when no matches exist. No new routes or tables are required.
+- Automated tests: `php artisan test tests/Feature/Catalog/RelatedProductsTest.php` (5 passed, 23 assertions).
+- Historical related-products suite before integration: `php artisan test` (67 passed, 1 intentionally skipped integration test, 2026-12-10).
 - Admin category manual test: log in as `admin@shop.test`, open `/admin/categories`, create a category with an optional parent, edit its name/parent, and delete it when it has no products.
 - Validation: name required (maximum 200 characters); parent must exist and cannot be the category itself or a descendant. Slugs are generated from names, with numeric suffixes for duplicates; renaming updates the slug.
 - Deletion is blocked for categories with any products, including inactive ones. Deleting an empty parent preserves its children as top-level categories, using the existing foreign key behavior.
@@ -101,6 +105,7 @@ Categories, product listing, product detail page, and admin product management w
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Add Related products bonus: up to 4 active same-category products with linked cards, current product exclusion, empty-section handling, and 5 feature tests | #55 | @SheenaLei |
 | 2026-12-10 | Implement Must 4: protected admin category list/create/edit/delete, parent validation and cycle prevention, unique generated slugs, product deletion protection, and 10 feature tests | #53 | @SheenaLei |
 | 2026-12-10 | Implement Must 1: category route and page with active products, pagination, sidebar links and selected category heading; add 5 feature tests | #48 | @SheenaLei |
 | 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | #57 | JOHN MARIE GOMEZ (@24-77400-design) |

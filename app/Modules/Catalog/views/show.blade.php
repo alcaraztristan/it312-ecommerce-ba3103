@@ -28,4 +28,23 @@
 
 {{-- Integration point: Reviews team provides this partial. It shows nothing until they create it. --}}
 @includeIf('reviews::partials.product-reviews', ['product' => $product])
+@if ($relatedProducts->isNotEmpty())
+    <section class="mt-8" aria-labelledby="related-products-heading">
+        <h2 id="related-products-heading" class="text-xl font-bold mb-4">Related products</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach ($relatedProducts as $relatedProduct)
+                <a href="{{ route('catalog.show', $relatedProduct) }}"
+                   class="bg-white rounded shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 block overflow-hidden">
+                    <img src="{{ $relatedProduct->imageUrl() }}" alt="{{ $relatedProduct->name }}"
+                         loading="lazy" class="w-full h-40 object-cover">
+                    <div class="p-3">
+                        <p class="text-xs text-gray-500">{{ $relatedProduct->category->name }}</p>
+                        <h3 class="font-medium">{{ $relatedProduct->name }}</h3>
+                        <p class="font-bold">₱{{ number_format($relatedProduct->price, 2) }}</p>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection
