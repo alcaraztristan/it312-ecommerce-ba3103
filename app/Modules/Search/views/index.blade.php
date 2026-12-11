@@ -67,7 +67,22 @@
         </select>
         <p id="sort-error" class="text-sm text-red-700 mt-1">@error('sort') {{ $message }} @enderror</p>
     </div>
-    {{-- TODO (Search team): rating input --}}
+    <div>
+        <label for="min_rating" class="block text-sm font-medium mb-1">Minimum rating</label>
+        <select id="min_rating" name="min_rating" aria-describedby="rating-help rating-error"
+                @error('min_rating') aria-invalid="true" @enderror
+                class="w-full border rounded px-3 py-2">
+            <option value="">Any rating</option>
+            @foreach ([5, 4, 3, 2, 1] as $rating)
+                <option value="{{ $rating }}"
+                        @selected((string) $formValue('min_rating', $filters['min_rating'] ?? '') === (string) $rating)>
+                    {{ $rating }} {{ $rating === 1 ? 'star' : 'stars' }}{{ $rating < 5 ? ' and up' : '' }}
+                </option>
+            @endforeach
+        </select>
+        <p id="rating-help" class="text-sm text-gray-600 mt-1">Average of approved reviews.</p>
+        <p id="rating-error" class="text-sm text-red-700 mt-1">@error('min_rating') {{ $message }} @enderror</p>
+    </div>
     <button class="bg-gray-900 text-white rounded px-4 py-2">Search</button>
 </form>
 
