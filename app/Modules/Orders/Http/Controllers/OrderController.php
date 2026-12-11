@@ -16,6 +16,7 @@ class OrderController extends Controller
         $userId = $request->user()->id;
         $requestedStatus = $request->query('status');
         $activeStatus = in_array($requestedStatus, Order::STATUSES, true) ? $requestedStatus : null;
+        $search = trim((string) $request->query('q', ''));
 
         $statusCounts = Order::where('user_id', $userId)
             ->selectRaw('status, count(*) as total')
@@ -28,11 +29,20 @@ class OrderController extends Controller
             ->withCount('items')
             ->with('payment')
             ->when($activeStatus, fn ($query) => $query->where('status', $activeStatus))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->whereHas('items', fn ($itemQuery) => $itemQuery->where('product_name', 'like', "%{$search}%"));
+
+                    if (preg_match('/^(?:ord-?|#)?(\d+)$/i', $search, $matches)) {
+                        $subQuery->orWhere('id', (int) $matches[1]);
+                    }
+                });
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('orders::index', compact('orders', 'statusCounts', 'totalOrdersCount', 'activeStatus'));
+        return view('orders::index', compact('orders', 'statusCounts', 'totalOrdersCount', 'activeStatus', 'search'));
     }
 
     public function show(Request $request, Order $order, ShippingServiceInterface $shipping)

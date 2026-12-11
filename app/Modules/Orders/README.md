@@ -146,7 +146,7 @@ stateDiagram-v2
 | PATCH | `/admin/orders/{order}/status` | `AdminOrderController@updateStatus` | auth, admin |
 
 ## Setup and testing
-- Manual test: add items to the cart, check out with COD, see the order in `/orders` and `/orders/{order}`, cancel a pending order, and manage statuses in `/admin/orders`
+- Manual test: add items to the cart, check out with COD, filter by status or search via `?q=` in `/orders`, print the receipt or cancel a pending order in `/orders/{order}`, and manage statuses/filters in `/admin/orders`
 - Automated tests: `php artisan test tests/Feature/Orders` (`OrdersModuleTest`, `OrderEventsContractTest`, `OrderEdgeCasesTest`, `AdminOrderFiltersTest`)
 
 ## Changelog
@@ -160,3 +160,4 @@ stateDiagram-v2
 | 2026-12-11 | Add service and model edge-case feature tests (`OrderEdgeCasesTest`) for Orders | #73 | Ezra Mendoza (@ezralala) |
 | 2026-12-11 | Add `AdminOrderFiltersTest` feature tests covering admin order search by customer name/email, combined status/date filters with pagination query string persistence, empty-filter state, and 404 handling for non-existent order IDs | #76 | Laparan, Wynchele Vea D. (@Veanggg) |
 | 2026-12-11 | Add cross-module integration flowchart and `Order::TRANSITIONS` state diagram to module README, and sync Orders automated test command and changelog | #74 | Laparan, Wynchele Vea D. (@Veanggg) |
+| 2026-12-11 | Add customer order search filter (`?q=` by order number or product name, preserved pagination query string, and empty state with clear option) in `/orders`, add printable receipt button (`Print receipt`) with `print:hidden` interactive controls in `/orders/{order}`, sync with `develop`, and add 5 `?q=` order search feature tests in `OrdersModuleTest` | #72 | Mendoza, Ezra Sabina (@ezralala) |
