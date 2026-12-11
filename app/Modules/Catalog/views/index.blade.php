@@ -7,15 +7,19 @@
     <aside class="w-48 shrink-0">
         <h2 class="font-semibold mb-2">Categories</h2>
         <ul class="space-y-1 text-sm">
-            @foreach ($categories as $category)
-                {{-- TODO (Catalog team): link to the category page --}}
-                <li>{{ $category->name }}</li>
+            @foreach ($categories as $sidebarCategory)
+                <li>
+                    <a href="{{ route('catalog.category', $sidebarCategory) }}"
+                       class="hover:underline">
+                        {{ $sidebarCategory->name }}
+                    </a>
+                </li>
             @endforeach
         </ul>
     </aside>
 
     <section class="flex-1">
-        <h1 class="text-2xl font-bold mb-6">All products</h1>
+        <h1 class="text-2xl font-bold mb-6">{{ isset($category) ? $category->name : 'All products' }}</h1>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
             @forelse ($products as $product)
                 <a href="{{ route('catalog.show', $product) }}" class="bg-white rounded shadow hover:shadow-md block">
