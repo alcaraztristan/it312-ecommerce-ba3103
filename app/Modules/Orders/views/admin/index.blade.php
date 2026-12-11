@@ -135,7 +135,7 @@
                 </div>
 
                 @if (count($nextStatuses) > 0)
-                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2 pt-1">
+                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2 pt-1" onsubmit="return this.status.value !== 'cancelled' || confirm('Cancel this order?');">
                         @csrf
                         @method('PATCH')
                         <select name="status" required class="flex-1 border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm capitalize bg-white">
@@ -196,7 +196,7 @@
                         </td>
                         <td class="px-4 py-3.5 whitespace-nowrap">
                             @if (count($nextStatuses) > 0)
-                                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2">
+                                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2" onsubmit="return this.status.value !== 'cancelled' || confirm('Cancel this order?');">
                                     @csrf
                                     @method('PATCH')
                                     <select name="status" required class="border border-gray-300 rounded-lg px-2.5 py-1 text-xs capitalize bg-white focus:border-gray-900 focus:outline-none">
