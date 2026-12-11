@@ -28,7 +28,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 - [x] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
 - [x] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
 - [x] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
-- [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
+- [x] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] "Pay again" button for a pending online order
@@ -126,6 +126,18 @@ Checks that a gateway error leaves the order and payment pending.
 
 Run: php artisan test --filter=OnlineCheckoutTest
 
+### Webhook feature tests
+
+File: `tests/Feature/Payments/PaymentWebhookTest.php`
+
+- Successful payment updates the payment and order to Paid.
+- Failed payment leaves the order Pending.
+- Missing and invalid signatures return 401 without changing payment records.
+- Repeated successful webhooks fire PaymentConfirmed only once.
+- Repeated or conflicting deliveries leave completed payment and order records unchanged.
+
+Run: `php artisan test --filter=PaymentWebhookTest`
+
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
@@ -136,3 +148,4 @@ Run: php artisan test --filter=OnlineCheckoutTest
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
 | 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
 | 2026-12-11 | Add online checkout feature tests using Http::fake() | #86 | DAN MAR CHERRUBIN REYES |
+| 2026-12-11 | Add webhook processing and repeated-delivery feature tests | #87 | Jeremy Cruz |
