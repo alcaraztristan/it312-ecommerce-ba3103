@@ -26,7 +26,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 
 **Your work: Must items (graded)**
 - [x] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
-- [ ] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
+- [x] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
 - [ ] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
 - [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
@@ -76,6 +76,23 @@ php artisan serve                              # the shop, http://localhost:8000
 php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9000
 ```
 
+### Webhook signature verification
+WebhookController checks X-Mock-Signature against the expected signature
+of the exact request body using hash_equals().
+Automated signature tests:
+Missing signature: 401 Unauthorized.
+Invalid signature: 401 Unauthorized.
+Valid signature: 200 OK, with the payload forwarded for processing.
+
+Run: php artisan test --filter=WebhookSignatureTest
+
+Manual checks:
+-Missing signature: 401 Unauthorized.
+-Invalid signature: 401 Unauthorized.
+-Valid signature: 200 OK with {"received":true}.
+
+Existing automated tests: 62 passed, 1 skipped, 235 assertions.
+
 - Settings are in `.env` (`PAYMENT_GATEWAY_URL`, `PAYMENT_GATEWAY_SECRET`, `PAYMENT_GATEWAY_WEBHOOK_SECRET`) and read through `config('services.payment_gateway')`.
 - Gateway API: `POST /v1/checkouts` with `Authorization: Bearer sk_test_mock`. Webhook body: `{"type": "checkout.paid" | "checkout.failed", "data": {id, reference, amount, status}}`, header `X-Mock-Signature` = HMAC-SHA256 of the raw body with the webhook secret.
 - The gateway dashboard at http://localhost:9000 lists every checkout and webhook it sent, and can resend a webhook (use it to test repeats).
@@ -91,5 +108,7 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Add webhook signature verification | #63 | RANDOLPH MENDOZA |
+| 2026-12-11 | Add automated webhook signature tests | #63 | RANDOLPH MENDOZA |
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
