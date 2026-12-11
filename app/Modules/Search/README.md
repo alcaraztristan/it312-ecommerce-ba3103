@@ -24,10 +24,10 @@ Keyword search, filters (category, price range, rating), sorting, pagination, an
 > - [x] Paginated results page
 
 **Your work: Must items (graded)**
-- [ ] 1. Category filter
+- [x] 1. Category filter
 - [x] 2. Price range filter (min, max)
-- [ ] 3. Sorting: price low–high, high–low, newest
-- [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
+- [x] 3. Sorting: price low–high, high–low, newest
+- [x] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Rating filter using Reviews team's reviews
@@ -36,7 +36,7 @@ Keyword search, filters (category, price range, rating), sorting, pagination, an
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword and optional min_price/max_price supported; category, rating, and sorting pending on this branch |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword, category, optional min_price/max_price, and sorting supported; rating pending on this branch |
 
 The optional `min_price` and `max_price` filters apply inclusive bounds independently or together. Null or blank bounds are ignored. Results include only active products and pagination retains query parameters. The shared interface signature is unchanged.
 
@@ -69,6 +69,18 @@ None.
 - Invalid input redirects back with validation messages and submitted values retained. Existing results on the returned page correspond to its previous valid URL.
 - Validation manual test: submit minimum `500` and maximum `400`. Verify the range error and retained inputs. Valid range and reversed-range behavior were manually verified.
 - Automated price tests: `php artisan test tests/Feature/Search/PriceFilterTest.php` — 10 passed, 104 assertions. Covers inclusive and open bounds, zero and decimals, keyword name/description matching, inactive products, invalid values, retained inputs, and pagination.
+- Category filter: select a category on `/search`; leave the keyword blank to list its active products, or enter a keyword to combine both conditions. All categories removes the category restriction.
+- Inputs: optional `category_id` must be an integer referencing an existing category. The dropdown retains its selection, invalid input shows a validation error, and pagination keeps the query parameters.
+- Automated tests: `php artisan test tests/Feature/Search/CategoryFilterTest.php` (6 passed, 45 assertions: active category results and retained selection, keyword combination, all categories, invalid input, pagination, no matches).
+- Sorting manual test: open `/search`, select Price: low to high, Price: high to low, or Newest, and submit. Check product order and the retained selection.
+- Input: optional `sort` accepts `price_asc`, `price_desc`, or `newest`; missing or blank input defaults to newest. Invalid values show a validation error.
+- Pagination retains the keyword and sorting choice. Equal sort values use descending product ID as a consistent secondary order.
+- Automated tests: `php artisan test tests/Feature/Search/SortingTest.php` (7 passed, 52 assertions).
+- Combined-filter tests: `php artisan test tests/Feature/Search/CombinedFiltersTest.php` — 8 passed, 71 assertions. Covers keyword name/description matches combined with category, inclusive price bounds and each sorting mode; retained inputs after success and validation errors; simultaneous invalid inputs; pagination with all parameters and no duplicate results at equal prices; blank defaults; empty results; and safe rendering of array-shaped old input.
+- Full suite on this combined branch: `php artisan test` — 93 passed, 1 skipped integration test, 507 assertions (2026-12-11).
+- Integration dependencies: this branch includes category filtering from PR #49, sorting from PR #51, and price filtering from PR #66. Merge those PRs before this Must 4 PR. Their original commits and authors are preserved.
+- Combined manual test: select Apparel, enter keyword `bag`, minimum `400`, maximum `500`, and Price: low to high. Submit and verify Bayong Tote Bag at PHP 480, with every input retained. Submit minimum `600` with maximum `500` and verify the error and retained selections.
+- No new routes, tables, or shared contract changes are introduced for Must 4.
 - Historical suite before integrating the other feature: `php artisan test` — 72 passed, 1 skipped integration test, 339 assertions (2026-12-11). Other pending feature branches are not included.
 - Suggestions endpoint: `GET /search/suggestions?q=ba` returns `{"suggestions":["Abaca Placemat Set", ...]}`. Guests may access it. Only active product names are matched; descriptions are not used.
 - Validation: optional string `q`, maximum 100 characters. Missing, blank, and queries shorter than two characters return an empty list; arrays and overlong input return HTTP 422 when JSON is requested.
@@ -82,5 +94,8 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 1: category filter query, category validation, dropdown with retained selection and errors, pagination preservation, and 6 feature tests | #49 | @SheenaLei |
 | 2026-12-11 | Implement price range filtering with inclusive optional bounds, controller validation, retained form inputs, pagination query preservation, and ten feature tests | #66 | John Kester Benitez (@JohnKesterBenitez) |
+| 2026-12-10 | Implement Must 3: price and newest sorting, validation, retained dropdown choice, stable pagination order, and 7 feature tests | #51 | @SheenaLei |
+| 2026-12-11 | Complete Must 4: integrate category, price, and sorting; preserve validated inputs and errors; add eight combined-filter tests; depends on PRs #49, #51, and #66 | #68 | John Kester Benitez (@JohnKesterBenitez) |
 | 2026-12-10 | Add search suggestions while typing: validated JSON endpoint, active-product name matching, bounded results, debounced native datalist, and nine feature tests | #64 | JOHN MARIE GOMEZ (@24-77400-design) |

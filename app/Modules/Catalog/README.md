@@ -25,7 +25,7 @@ Categories, product listing, product detail page, and admin product management w
 > - [x] `CatalogService::getProduct()` and `isAvailable()`
 
 **Your work: Must items (graded)**
-- [ ] 1. Category page (`/categories/{slug}`) and working links in the sidebar
+- [x] 1. Category page (`/categories/{slug}`) and working links in the sidebar
 - [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
 - [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
@@ -64,6 +64,7 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/categories/{category:slug}` | `ProductController@category` | — |
 | GET | `/admin/products` | `AdminProductController@index` | auth, admin |
 | GET | `/admin/products/create` | `AdminProductController@create` | auth, admin |
 | POST | `/admin/products` | `AdminProductController@store` | auth, admin |
@@ -74,15 +75,19 @@ Categories, product listing, product detail page, and admin product management w
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
+- Category page manual test: click a category in the product sidebar; verify the category heading and matching products. An unknown category slug returns 404.
+- Automated tests: `php artisan test tests/Feature/Catalog/CategoryPageTest.php` (5 tests: sidebar slug links, category heading and active-product isolation, pagination, empty category, unknown slug).
+- Historical category-page suite before integration: `php artisan test` (67 passed, 1 intentionally skipped integration test on 2026-12-10).
 - Admin products: log in as `admin@shop.test`, open `/admin/products`, create a product, edit its price, deactivate it, and verify its public detail page returns 404. Reactivate it through Edit.
 - Validation: existing category required; name required (maximum 200 characters); price greater than zero with at most 2 decimal places; starting stock a non-negative integer on creation. Slugs are generated from names with numeric suffixes for duplicates and updated when a product is renamed.
 - The admin list includes active and inactive products, paginated at 12 rows. Deactivation preserves the product record. Edit never changes existing stock; Inventory owns subsequent stock changes.
 - All admin product routes require authentication and the admin role. Customers receive 403; guests are redirected to login. Forms retain valid values after validation errors.
 - Automated tests: `php artisan test tests/Feature/Catalog/AdminProductTest.php` (11 passed, 133 assertions).
-- Full suite on this branch: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
+- Historical admin-product suite before integration: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | Pending | JOHN MARIE GOMEZ (@24-77400-design) |
+| 2026-12-10 | Implement Must 1: category route and page with active products, pagination, sidebar links and selected category heading; add 5 feature tests | #48 | @SheenaLei |
+| 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | #57 | JOHN MARIE GOMEZ (@24-77400-design) |
