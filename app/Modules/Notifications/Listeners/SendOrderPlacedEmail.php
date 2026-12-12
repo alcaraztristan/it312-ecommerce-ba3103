@@ -4,6 +4,7 @@ namespace App\Modules\Notifications\Listeners;
 
 use App\Contracts\NotificationServiceInterface;
 use App\Events\OrderPlaced;
+use App\Modules\Notifications\Support\OrderEmailData;
 
 class SendOrderPlacedEmail
 {
@@ -12,11 +13,16 @@ class SendOrderPlacedEmail
     public function handle(OrderPlaced $event): void
     {
         $order = $event->order;
+        $order->loadMissing(['user', 'items']);
 
-        $this->notifications->send($order->user, 'order_placed', [
-            'order_id' => $order->id,
-            'order_number' => $order->number(),
-            'total' => number_format((float) $order->total, 2),
-        ]);
+        if (! $order->user) {
+            return;
+        }
+
+        $this->notifications->send(
+            $order->user,
+            'order_placed',
+            OrderEmailData::fromOrder($order),
+        );
     }
 }

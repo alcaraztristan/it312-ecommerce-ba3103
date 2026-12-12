@@ -4,7 +4,26 @@
 
 @section('content')
 <div class="grid md:grid-cols-2 gap-8 bg-white rounded shadow p-6">
-    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full rounded">
+    <div>
+        <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full rounded">
+
+        @if ($product->images->isNotEmpty())
+            <section class="mt-4" aria-labelledby="product-gallery-heading">
+                <h2 id="product-gallery-heading" class="font-semibold mb-2">More product images</h2>
+                <p class="text-sm text-gray-600 mb-3">Select an image to view it at full size.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    @foreach ($product->images as $galleryImage)
+                        <a href="{{ $galleryImage->imageUrl() }}"
+                           class="block rounded border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                            <img src="{{ $galleryImage->imageUrl() }}"
+                                 alt="{{ $product->name }} — gallery image {{ $loop->iteration }}"
+                                 loading="lazy" class="w-full h-36 object-contain rounded">
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
 
     <div>
         <p class="text-sm text-gray-500">{{ $product->category->name }}</p>
@@ -23,9 +42,29 @@
         @else
             <a href="{{ route('login') }}" class="underline">Log in to buy</a>
         @endauth
+        @includeIf('cart::partials.wishlist-button', ['product' => $product])
     </div>
 </div>
 
 {{-- Integration point: Reviews team provides this partial. It shows nothing until they create it. --}}
 @includeIf('reviews::partials.product-reviews', ['product' => $product])
+@if ($relatedProducts->isNotEmpty())
+    <section class="mt-8" aria-labelledby="related-products-heading">
+        <h2 id="related-products-heading" class="text-xl font-bold mb-4">Related products</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach ($relatedProducts as $relatedProduct)
+                <a href="{{ route('catalog.show', $relatedProduct) }}"
+                   class="bg-white rounded shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 block overflow-hidden">
+                    <img src="{{ $relatedProduct->imageUrl() }}" alt="{{ $relatedProduct->name }}"
+                         loading="lazy" class="w-full h-40 object-cover">
+                    <div class="p-3">
+                        <p class="text-xs text-gray-500">{{ $relatedProduct->category->name }}</p>
+                        <h3 class="font-medium">{{ $relatedProduct->name }}</h3>
+                        <p class="font-bold">₱{{ number_format($relatedProduct->price, 2) }}</p>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection
