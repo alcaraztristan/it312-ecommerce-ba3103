@@ -8,7 +8,7 @@
 ## Team — Group 9
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
+| Group GitHub account | [03Samaniego](https://github.com/03Samaniego) |
 | Members | 4 (names are in the class tracker) |
 
 ## Scope
@@ -25,7 +25,7 @@ Emails for every order event (placed, paid, cancelled, shipped) and low-stock al
 > - [x] `SendOrderPlacedEmail` listener on `OrderPlaced`
 
 **Your work: Must items (graded)**
-- [ ] 1. One Mailable with a Blade template for the order email (order number, items, total)
+- [x] 1. One Mailable with a Blade template for the order email (order number, items, total)
 - [ ] 2. Listeners and templates for `PaymentConfirmed` (receipt), `OrderCancelled`, `OrderShipped` (tracking number)
 - [ ] 3. `StockLow` listener that emails every admin
 - [ ] 4. Feature tests with `Mail::fake()` for each event
@@ -41,7 +41,7 @@ Emails for every order event (placed, paid, cancelled, shipped) and low-stock al
 
 ## Events
 - Fires: none
-- Listens to: `OrderPlaced` (done); `PaymentConfirmed`, `OrderCancelled`, `OrderShipped`, `StockLow` (to do)
+- Listens to: `OrderPlaced` (done); `PaymentConfirmed`, `OrderCancelled` (done); `OrderShipped`, `StockLow` (to do)
 
 ## Dependencies used
 | Module | Interface / method | Why |
@@ -63,9 +63,10 @@ None yet.
 ## Setup and testing
 - With `MAIL_MAILER=log`, sent mails appear in `storage/logs/laravel.log`
 - Manual test: place an order, check the log file and the `notification_logs` table
-- Automated tests:
+- Automated tests: `php artisan test --filter=OrderEmailNotificationsTest` (uses `Mail::fake()` to verify `order_placed`, `payment_confirmed`, `order_cancelled` Blade emails, missing-order guard, and `notification_logs` sent/failed logging)
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Add Blade Mailable (`OrderNotificationMail`), `order_placed`/`payment_confirmed`/`order_cancelled` views & listeners, and feature tests | #90 | 03Samaniego |
