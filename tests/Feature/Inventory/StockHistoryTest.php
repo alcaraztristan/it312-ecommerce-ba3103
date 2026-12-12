@@ -7,10 +7,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Orders\Models\Order;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class StockHistoryTest extends TestCase
@@ -171,14 +168,8 @@ class StockHistoryTest extends TestCase
 
     public function test_available_notes_are_displayed_as_escaped_text(): void
     {
-        // The current schema has no notes column. Simulate optional recorded notes
-        // without introducing the separate manual-correction feature.
-        Schema::table('stock_movements', function (Blueprint $table) {
-            $table->text('notes')->nullable();
-        });
-        $movement = $this->movement();
         $notes = 'Delivery checked <script>alert("notes")</script>';
-        DB::table('stock_movements')->where('id', $movement->id)->update(['notes' => $notes]);
+        $this->movement(['notes' => $notes]);
 
         $this->actingAs($this->admin)->get(route('admin.inventory.history', $this->product))
             ->assertOk()
