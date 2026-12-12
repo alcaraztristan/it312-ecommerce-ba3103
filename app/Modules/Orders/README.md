@@ -56,6 +56,77 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | Payments team | `PaymentServiceInterface::createPayment` | Payment record / online checkout |
 | Shipping team | `ShippingServiceInterface::getShippingFee`, `getTracking` | Shipping fee and order tracking |
 
+## Integration diagrams
+
+### Cross-module service and event integration
+
+```mermaid
+flowchart TD
+    subgraph Orders["Orders Module (Group 4)"]
+        CC["CheckoutController"]
+        OC["OrderController / AdminOrderController"]
+        OS["OrderService (OrderServiceInterface)"]
+        MOP["MarkOrderPaid Listener"]
+        MOS["MarkOrderShipped Listener"]
+    end
+
+    subgraph Contracts["Cross-Module Service Contracts"]
+        Cart["CartServiceInterface"]
+        Catalog["CatalogServiceInterface"]
+        Users["UserServiceInterface"]
+        Vouchers["VoucherServiceInterface"]
+        Shipping["ShippingServiceInterface"]
+        Payments["PaymentServiceInterface"]
+    end
+
+    subgraph Events["Domain Events"]
+        EPlaced["OrderPlaced (to Inventory, Vouchers, Shipping, Notifications)"]
+        ECancelled["OrderCancelled (to Inventory, Notifications)"]
+        EPaid["PaymentConfirmed (from Payments)"]
+        EShipped["OrderShipped (from Shipping)"]
+    end
+
+    CC -->|"getItems, getSubtotal"| Cart
+    CC -->|"isAvailable"| Catalog
+    CC -->|"getDefaultAddress"| Users
+    CC -->|"apply"| Vouchers
+    CC -->|"getShippingFee"| Shipping
+    CC -->|"createFromCart"| OS
+    CC -->|"createPayment"| Payments
+
+    OC -->|"getTracking"| Shipping
+    OC -->|"updateStatus"| OS
+
+    OS -->|"getItems, getSubtotal, clear"| Cart
+    OS -->|"isAvailable"| Catalog
+    OS -->|"getDefaultAddress"| Users
+    OS -->|"apply"| Vouchers
+    OS -->|"getShippingFee"| Shipping
+
+    OS -.->|"dispatches on createFromCart"| EPlaced
+    OS -.->|"dispatches on cancelled status"| ECancelled
+
+    EPaid -.->|"handled by"| MOP
+    MOP -->|"find, updateStatus to paid"| OS
+
+    EShipped -.->|"handled by"| MOS
+    MOS -->|"find, updateStatus to shipped"| OS
+```
+
+### Allowed order status transitions (`Order::TRANSITIONS`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : createFromCart (fires OrderPlaced)
+    pending --> paid : PaymentConfirmed (MarkOrderPaid) or Admin updateStatus
+    pending --> cancelled : Customer cancel or Admin updateStatus (fires OrderCancelled)
+    paid --> shipped : OrderShipped (MarkOrderShipped) or Admin updateStatus
+    paid --> cancelled : Admin updateStatus (fires OrderCancelled)
+    shipped --> completed : Admin updateStatus
+    completed --> [*]
+    cancelled --> [*]
+```
+
 ## Database
 | Table | Columns | Migration file |
 | --- | --- | --- |
@@ -75,8 +146,8 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | PATCH | `/admin/orders/{order}/status` | `AdminOrderController@updateStatus` | auth, admin |
 
 ## Setup and testing
-- Manual test: add items to the cart, check out with COD, see the order in `/orders` and `/orders/{order}`, cancel a pending order, and manage statuses in `/admin/orders`
-- Automated tests: `php artisan test tests/Feature/Orders/OrdersModuleTest.php`
+- Manual test: add items to the cart, check out with COD, filter by status or search via `?q=` in `/orders`, print the receipt or cancel a pending order in `/orders/{order}`, and manage statuses/filters in `/admin/orders`
+- Automated tests: `php artisan test tests/Feature/Orders` (`OrdersModuleTest`, `OrderEventsContractTest`, `OrderEdgeCasesTest`, `AdminOrderFiltersTest`)
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -86,3 +157,8 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | 2026-11-27 | Review & polish Checkout & Orders: add checkout address picker with ownership validation and `latest('id')` ordering, pre-voucher product/stock check, voucher code normalization/preview/validation, transactional status locking, status badges & progress timeline, customer order status filter & empty states, admin search/status/date filters, responsive UI refresh, and expanded `OrdersModuleTest` coverage | #37 | Jasmine Ramos (@jaesumin02) |
 | 2026-12-11 | Add edge-case feature tests for paid-order cancellation (`OrderCancelled` once + duplicate block), full admin status transition map & invalid status validation, and deactivated-product checkout guard; sync `feature/orders-tests-docs` with `develop` (65 passed, 1 skipped; `OrdersModuleTest`: 17 passed, 132 assertions) | #47 | Jasmine Ramos (@jaesumin02) |
 | 2026-12-11 | Add admin cancel confirmation guard on `/admin/orders` and `/admin/orders/{order}` status forms, normalize `voucher_code` in `OrderService::createFromCart()`, and add cross-module event and listener contract tests (`OrderEventsContractTest`) | PR #71 | Brent Alcover (@BreniAlco) |
+| 2026-12-11 | Add service and model edge-case feature tests (`OrderEdgeCasesTest`) for Orders | #73 | Ezra Mendoza (@ezralala) |
+| 2026-12-11 | Add `AdminOrderFiltersTest` feature tests covering admin order search by customer name/email, combined status/date filters with pagination query string persistence, empty-filter state, and 404 handling for non-existent order IDs | #76 | Laparan, Wynchele Vea D. (@Veanggg) |
+| 2026-12-11 | Add cross-module integration flowchart and `Order::TRANSITIONS` state diagram to module README, and sync Orders automated test command and changelog | #74 | Laparan, Wynchele Vea D. (@Veanggg) |
+| 2026-12-11 | Add customer order search filter (`?q=` by order number or product name, preserved pagination query string, and empty state with clear option) in `/orders`, add printable receipt button (`Print receipt`) with `print:hidden` interactive controls in `/orders/{order}`, sync with `develop`, and add 5 `?q=` order search feature tests in `OrdersModuleTest` | #72 | Mendoza, Ezra Sabina (@ezralala) |
+| 2026-12-11 | Add address book link (`addresses.index` / `addresses.create` guarded with `Route::has`) in checkout shipping address section and "Continue online payment" resume link in order detail payment card | — | Colecha, Christine Joy M. (@ceejl22) |

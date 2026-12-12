@@ -7,6 +7,8 @@ use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Gateway\GatewayClient;
 use App\Modules\Payments\Models\Payment;
 use Illuminate\Support\Facades\Log;
+use App\Events\PaymentConfirmed;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class PaymentService implements PaymentServiceInterface
@@ -40,13 +42,40 @@ class PaymentService implements PaymentServiceInterface
     }
 
     public function handleWebhook(array $payload): void
-    {
-        // The controller has already checked the signature (TODO Payments team, Must 2).
-        // TODO (Payments team, Must 3):
-        // 1. Find the payment: Payment::where('gateway_reference', $payload['data']['id'])
-        // 2. Ignore it if the payment is already paid or failed (gateways may send the same webhook twice)
-        // 3. 'checkout.paid'   -> status = paid, paid_at = now(), then PaymentConfirmed::dispatch($payment)
-        //    'checkout.failed' -> status = failed
-        Log::info('Payment webhook received', $payload);
+{
+    $status = match ($payload['type'] ?? null) {
+        'checkout.paid' => Payment::PAID,
+        'checkout.failed' => Payment::FAILED,
+        default => null,
+    };
+
+    $reference = data_get($payload, 'data.id');
+
+    if ($status === null || ! is_string($reference) || $reference === '') {
+        return;
     }
+
+    DB::transaction(function () use ($reference, $status) {
+        $payment = Payment::where('gateway_reference', $reference)
+            ->where('method', 'online')
+            ->first();
+
+        if (! $payment) {
+            return;
+        }
+
+        // Only the first webhook can change a pending payment.
+        $updated = Payment::whereKey($payment->id)
+            ->where('method', 'online')
+            ->where('status', Payment::PENDING)
+            ->update([
+                'status' => $status,
+                'paid_at' => $status === Payment::PAID ? now() : null,
+            ]);
+
+        if ($updated === 1 && $status === Payment::PAID) {
+            PaymentConfirmed::dispatch($payment->refresh());
+        }
+    }, 3);
+}
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Core model. Owner: Catalog team.
@@ -26,6 +27,11 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
@@ -33,7 +39,14 @@ class Product extends Model
 
     public function imageUrl(): string
     {
-        // TODO (Catalog team): return the uploaded image from storage once image upload is built
-        return $this->image ?: 'https://placehold.co/400x300?text='.urlencode($this->name);
+        if ($this->image) {
+            if (str_starts_with($this->image, 'https://') || str_starts_with($this->image, 'http://')) {
+                return $this->image;
+            }
+
+            return asset('storage/'.ltrim($this->image, '/'));
+        }
+
+        return 'https://placehold.co/400x300?text='.urlencode($this->name);
     }
 }

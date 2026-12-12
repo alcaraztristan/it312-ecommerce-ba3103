@@ -90,17 +90,19 @@ class AdminProductTest extends TestCase
         $this->loginAsAdmin();
         $product = Product::firstOrFail();
         $stock = $product->stock;
+        $product->update(['image' => 'products/existing.jpg']);
         $this->put('/admin/products/'.$product->id, $this->productData([
-            'price' => '375.00', 'stock' => 999, 'image' => 'unvalidated.jpg', 'slug' => 'unvalidated-slug',
+            'price' => '375.00', 'stock' => 999, 'slug' => 'unvalidated-slug',
         ]))->assertRedirect(route('admin.products.index'))->assertSessionHas('success');
         $product->refresh();
         $this->assertSame('375.00', $product->price);
         $this->assertSame($stock, $product->stock);
-        $this->assertNull($product->image);
+        $this->assertSame('products/existing.jpg', $product->image);
         $this->assertSame('handmade-shoulder-bag', $product->slug);
         $this->put('/admin/products/'.$product->id, $this->productData(['price' => '400.00']))
             ->assertSessionHasNoErrors();
         $this->assertSame('handmade-shoulder-bag', $product->fresh()->slug);
+        $this->assertSame('products/existing.jpg', $product->fresh()->image);
     }
 
     public function test_create_and_update_reject_invalid_catalog_fields(): void

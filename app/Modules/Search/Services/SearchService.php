@@ -30,7 +30,19 @@ class SearchService implements SearchServiceInterface
         if (isset($filters['max_price']) && $filters['max_price'] !== '') {
             $products->where('price', '<=', $filters['max_price']);
         }
-        // TODO (Search team): min_rating filter (use ReviewServiceInterface or join reviews once Reviews team merges)
+
+        if (isset($filters['min_rating']) && $filters['min_rating'] !== '') {
+            // Read-only aggregate: match Reviews' approved-only, one-decimal average.
+            $minimumRating = $filters['min_rating'];
+            $products->whereIn('products.id', function ($ratings) use ($minimumRating) {
+                $ratings->select('product_id')
+                    ->from('reviews')
+                    ->where('is_approved', true)
+                    ->groupBy('product_id')
+                    ->havingRaw('ROUND(AVG(rating), 1) >= CAST(? AS DECIMAL(3, 1))', [$minimumRating]);
+            });
+        }
+
         switch ($filters['sort'] ?? 'newest') {
             case 'price_asc':
                 $products->orderBy('price');
