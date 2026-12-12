@@ -17,6 +17,17 @@ class InventoryController extends Controller
         return view('inventory::index', ['products' => Product::orderBy('name')->get()]);
     }
 
+    public function history(Product $product): View
+    {
+        $movements = StockMovement::where('product_id', $product->id)
+            ->with(['user', 'order'])
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate(25);
+
+        return view('inventory::history', compact('product', 'movements'));
+    }
+
     public function restock(Request $request, Product $product): RedirectResponse
     {
         $validated = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:1000000']]);
