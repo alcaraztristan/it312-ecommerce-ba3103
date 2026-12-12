@@ -26,9 +26,9 @@ Emails for every order event (placed, paid, cancelled, shipped) and low-stock al
 
 **Your work: Must items (graded)**
 - [x] 1. One Mailable with a Blade template for the order email (order number, items, total)
-- [ ] 2. Listeners and templates for `PaymentConfirmed` (receipt), `OrderCancelled`, `OrderShipped` (tracking number)
-- [ ] 3. `StockLow` listener that emails every admin
-- [ ] 4. Feature tests with `Mail::fake()` for each event
+- [x] 2. Listeners and templates for `PaymentConfirmed` (receipt), `OrderCancelled`, `OrderShipped` (tracking number)
+- [x] 3. `StockLow` listener that emails every admin
+- [x] 4. Feature tests with `Mail::fake()` for each event
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Queue the mails (`ShouldQueue`) and use Mailtrap
@@ -37,11 +37,11 @@ Emails for every order event (placed, paid, cancelled, shipped) and low-stock al
 ## Interface provided — `App\Contracts\NotificationServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `send` | `User $user, string $template, array $data` | `void` | Partial (plain text, `order_placed` only) |
+| `send` | `User $user, string $template, array $data` | `void` | Complete (Blade templates for `order_placed`, `payment_confirmed`, `order_cancelled`, `order_shipped`, `stock_low`) |
 
 ## Events
 - Fires: none
-- Listens to: `OrderPlaced` (done); `PaymentConfirmed`, `OrderCancelled` (done); `OrderShipped`, `StockLow` (to do)
+- Listens to: `OrderPlaced`, `PaymentConfirmed`, `OrderCancelled`, `OrderShipped`, `StockLow` (all done)
 
 ## Dependencies used
 | Module | Interface / method | Why |
@@ -63,10 +63,11 @@ None yet.
 ## Setup and testing
 - With `MAIL_MAILER=log`, sent mails appear in `storage/logs/laravel.log`
 - Manual test: place an order, check the log file and the `notification_logs` table
-- Automated tests: `php artisan test --filter=OrderEmailNotificationsTest` (uses `Mail::fake()` to verify `order_placed`, `payment_confirmed`, `order_cancelled` Blade emails, missing-order guard, and `notification_logs` sent/failed logging)
+- Automated tests: `php artisan test --filter=OrderEmailNotificationsTest` (uses `Mail::fake()` to verify `order_placed`, `payment_confirmed`, `order_cancelled`, `order_shipped`, and `stock_low` Blade emails to multiple admins, missing-order/no-admin guards, and `notification_logs` sent/failed logging)
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-12 | Add Blade Mailable (`OrderNotificationMail`), `order_placed`/`payment_confirmed`/`order_cancelled` views & listeners, and feature tests | #90 | 03Samaniego |
+| 2026-12-12 | Add `OrderShipped` and `StockLow` listeners, Blade views, and full `Mail::fake()` feature tests | TBD | KyrusEsguerra22-creator |

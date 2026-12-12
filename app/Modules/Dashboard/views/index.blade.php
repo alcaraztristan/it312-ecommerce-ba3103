@@ -23,6 +23,8 @@
     </div>
 </div>
 
+@include('dashboard::partials.daily-sales-chart')
+
 <section class="bg-white rounded shadow p-4 mb-6">
     <h2 class="font-semibold mb-2">Orders by status</h2>
     <div class="flex flex-wrap gap-4">

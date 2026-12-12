@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One row for every stock change: + for restock/restore, - for sales. */
 class StockMovement extends Model
 {
-    protected $fillable = ['product_id', 'order_id', 'user_id', 'change', 'reason'];
+    protected $fillable = ['product_id', 'order_id', 'user_id', 'change', 'reason', 'notes'];
 
     public function product(): BelongsTo
     {
