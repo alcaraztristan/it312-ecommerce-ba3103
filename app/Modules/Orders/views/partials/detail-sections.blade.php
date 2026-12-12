@@ -233,6 +233,13 @@
                         <span class="text-gray-900">{{ $payment->paid_at->format('M d, Y g:i A') }}</span>
                     </div>
                 @endif
+                @if ($order->status === \App\Modules\Orders\Models\Order::PENDING && $payment?->status === 'pending' && ! empty($payment?->checkout_url))
+                    <div class="pt-2 border-t border-gray-100 print:hidden">
+                        <a href="{{ $payment->checkout_url }}" class="inline-flex w-full items-center justify-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 transition">
+                            Continue online payment
+                        </a>
+                    </div>
+                @endif
             </div>
         </section>
     </aside>

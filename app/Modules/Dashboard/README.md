@@ -9,7 +9,7 @@
 | | |
 | --- | --- |
 | Group GitHub account | invited by school email |
-| Members | 4 (names are in the class tracker) |
+| Members | Nirro Gabriel Belarmino (@nirrogabriel11); Jim Gabriel Casalla (@mellowchi); Kristine Katigbak (@gitty-tine); Kyle Cedrick Villajin (@kylevillajin) |
 
 ## Scope
 The admin home page (`/admin`): sales figures, orders by status, top products, low-stock list, and a date-range sales report with CSV export. Also the admin navigation that links to every team's admin pages. Owns no tables.
@@ -25,19 +25,19 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 > - [x] Low-stock panel (shows seeded low-stock products)
 
 **Your work: Must items (graded)**
-- [ ] 1. Orders by status and top 5 products by quantity sold on the dashboard
-- [ ] 2. Sales report page with a date range (`/admin/reports/sales`)
-- [ ] 3. CSV export of the report
-- [ ] 4. Admin menu partial (`dashboard::partials.admin-menu`) other teams add their links to + feature tests (403 for customers, figures match orders)
+- [x] 1. Orders by status and top 5 products by quantity sold on the dashboard
+- [x] 2. Sales report page with a date range (`/admin/reports/sales`)
+- [x] 3. CSV export of the report
+- [x] 4. Admin menu partial (`dashboard::partials.admin-menu`) with Inventory links + feature tests (403 for customers, figures match orders)
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Daily sales chart (Chart.js from a CDN)
-- [ ] Average order value and comparison with the previous period
+- [x] Daily sales chart on the dashboard using Chart.js from a CDN ([#100](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/100))
+- [x] Average order value comparison on the sales report ([#101](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/101))
 
 ## Interface provided — `App\Contracts\ReportServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (total_sales, order_count, …) | Partial |
+| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (total_sales, order_count, …) | Done |
 
 ## Events
 - Fires: none
@@ -58,12 +58,18 @@ None.
 | Method | URI | Controller@action | Middleware |
 | --- | --- | --- | --- |
 | GET | `/admin` | `DashboardController@index` | auth, admin |
+| GET | `/admin/reports/sales` | `DashboardController@report` | auth, admin |
+| GET | `/admin/reports/sales/export` | `DashboardController@export` | auth, admin |
 
 ## Setup and testing
-- Manual test: log in as `admin@shop.test`, open `/admin`; place an order as the customer and refresh
-- Automated tests:
+- Manual test: log in as `admin@shop.test`; verify orders by status and the top 5 products on `/admin`, then open `/admin/reports/sales`, choose a date range, and export the CSV. Confirm the report figures match orders in that range.
+- Daily sales uses the dashboard's existing sales calculation for the last 30 calendar days, including today. Days with no sales appear as zero. **View daily sales data** opens the underlying figures even when the CDN is unavailable.
+- For the sales report, choose both **From** and **To** to compare average order value with the immediately preceding range of the same inclusive length. The report shows a message when the previous range has no qualifying orders.
+- Run `php artisan test tests/Feature/Dashboard` for Dashboard feature tests and `php artisan test` for the full suite.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-11 | Completed dashboard order summaries, sales report and CSV export, and admin navigation; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |
+| 2026-12-12 | Added the daily sales chart and the previous-period average order value comparison. | Pending | @nirrogabriel11 |

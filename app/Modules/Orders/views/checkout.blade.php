@@ -32,9 +32,15 @@
     <div class="lg:col-span-7 space-y-6">
         {{-- Shipping Address --}}
         <section class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/60 flex items-center justify-between">
+            <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/60 flex items-center justify-between gap-3">
                 <h2 class="font-semibold text-gray-900">1. Shipping address</h2>
-                <span class="text-xs text-gray-500">Delivery destination</span>
+                <div class="flex items-center gap-3">
+                    @if (Route::has('addresses.index'))
+                        <a href="{{ route('addresses.index') }}" class="text-xs font-medium text-gray-700 hover:text-gray-900 hover:underline">Manage addresses</a>
+                    @else
+                        <span class="text-xs text-gray-500">Delivery destination</span>
+                    @endif
+                </div>
             </div>
 
             <div class="p-5">
@@ -76,6 +82,11 @@
                         <p class="text-xs text-gray-500 mt-1">
                             You can still place your order &mdash; the standard shipping rate (₱{{ number_format($shippingFee, 2) }}) will be applied.
                         </p>
+                        @if (Route::has('addresses.index'))
+                            <a href="{{ Route::has('addresses.create') ? route('addresses.create') : route('addresses.index') }}" class="inline-block mt-2.5 text-xs font-semibold text-gray-900 hover:underline">
+                                Add shipping address &rarr;
+                            </a>
+                        @endif
                     </div>
                 @endif
 
