@@ -38,7 +38,8 @@ class NotificationService implements NotificationServiceInterface
             'order_placed' => 'We received your order'.$orderSuffix,
             'payment_confirmed' => 'Payment receipt for your order'.$orderSuffix,
             'order_cancelled' => 'Your order has been cancelled'.$orderSuffix,
-            // TODO (Notifications team): order_shipped, stock_low
+            'order_shipped' => 'Your order has shipped'.$orderSuffix,
+            'stock_low' => 'Low stock alert'.(isset($data['product_name']) && $data['product_name'] !== '' ? ": {$data['product_name']}" : ''),
             default => 'Update from '.config('app.name'),
         };
     }
