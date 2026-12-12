@@ -5,13 +5,16 @@ namespace App\Modules\Reviews\Http\Controllers;
 use App\Contracts\OrderServiceInterface;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Models\Product;
-use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function __construct(private OrderServiceInterface $orders) {}
+    public function __construct(
+        private OrderServiceInterface $orders,
+        private ReviewService $reviews,
+    ) {}
 
     /**
      * Store a newly created review for the given product.
@@ -24,11 +27,7 @@ class ReviewController extends Controller
             abort(403, 'Only verified buyers can review this product.');
         }
 
-        $alreadyReviewed = Review::where('product_id', $product->id)
-            ->where('user_id', $userId)
-            ->exists();
-
-        if ($alreadyReviewed) {
+        if ($this->reviews->hasUserReviewed($userId, $product->id)) {
             return back()->withErrors([
                 'review' => 'You have already reviewed this product.',
             ]);
@@ -39,13 +38,12 @@ class ReviewController extends Controller
             'comment' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        Review::create([
-            'product_id' => $product->id,
-            'user_id' => $userId,
-            'rating' => (int) $validated['rating'],
-            'comment' => $validated['comment'] ?? null,
-            'is_approved' => true,
-        ]);
+        $this->reviews->createReview(
+            $userId,
+            $product->id,
+            (int) $validated['rating'],
+            $validated['comment'] ?? null,
+        );
 
         return back()->with('status', 'Thank you! Your review has been submitted.');
     }

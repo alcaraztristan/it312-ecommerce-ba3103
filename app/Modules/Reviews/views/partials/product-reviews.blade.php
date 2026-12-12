@@ -1,20 +1,11 @@
 {{-- Included by Catalog team's product page: @includeIf('reviews::partials.product-reviews', ['product' => $product]) --}}
 @php
-    $reviews = \App\Modules\Reviews\Models\Review::with('user')
-        ->where('product_id', $product->id)
-        ->where('is_approved', true)
-        ->latest()
-        ->get();
-    $average = app(\App\Contracts\ReviewServiceInterface::class)->getAverageRating($product->id);
-    $hasPurchased = auth()->check()
-        ? app(\App\Contracts\OrderServiceInterface::class)->hasPurchased(auth()->id(), $product->id)
-        : false;
-    $hasReviewed = auth()->check()
-        ? \App\Modules\Reviews\Models\Review::where('product_id', $product->id)
-            ->where('user_id', auth()->id())
-            ->exists()
-        : false;
-    $canReview = $hasPurchased && ! $hasReviewed;
+    $reviewService = app(\App\Modules\Reviews\Services\ReviewService::class);
+    $reviews = $reviewService->getApprovedForProduct($product->id);
+    $average = $reviewService->getAverageRating($product->id);
+    $userId = auth()->id();
+    $hasReviewed = $userId !== null && $reviewService->hasUserReviewed($userId, $product->id);
+    $canReview = $userId !== null && $reviewService->canUserReview($userId, $product->id);
 @endphp
 
 <section class="bg-white rounded shadow p-6 mt-8">
