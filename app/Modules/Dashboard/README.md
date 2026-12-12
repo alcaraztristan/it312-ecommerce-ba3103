@@ -31,8 +31,8 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 - [x] 4. Admin menu partial (`dashboard::partials.admin-menu`) with Inventory links + feature tests (403 for customers, figures match orders)
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Daily sales chart (Chart.js from a CDN)
-- [ ] Average order value and comparison with the previous period
+- [x] Daily sales chart on the dashboard using Chart.js from a CDN ([#100](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/100))
+- [x] Average order value comparison on the sales report ([#101](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/101))
 
 ## Interface provided — `App\Contracts\ReportServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -63,10 +63,13 @@ None.
 
 ## Setup and testing
 - Manual test: log in as `admin@shop.test`; verify orders by status and the top 5 products on `/admin`, then open `/admin/reports/sales`, choose a date range, and export the CSV. Confirm the report figures match orders in that range.
-- Automated tests: `php artisan test` — 66 passed, 1 skipped.
+- Daily sales uses the dashboard's existing sales calculation for the last 30 calendar days, including today. Days with no sales appear as zero. **View daily sales data** opens the underlying figures even when the CDN is unavailable.
+- For the sales report, choose both **From** and **To** to compare average order value with the immediately preceding range of the same inclusive length. The report shows a message when the previous range has no qualifying orders.
+- Run `php artisan test tests/Feature/Dashboard` for Dashboard feature tests and `php artisan test` for the full suite.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-11 | Completed dashboard order summaries, sales report and CSV export, and admin navigation; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |
+| 2026-12-12 | Added the daily sales chart and the previous-period average order value comparison. | Pending | @nirrogabriel11 |
