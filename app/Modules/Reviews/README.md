@@ -24,7 +24,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 
 **Your work: Must items (graded)**
 - [x] 1. Review form and `POST /products/{product}/reviews` with validation (rating 1–5)
-- [ ] 2. Only buyers can review (`hasPurchased`), one review per product
+- [x] 2. Only buyers can review (`hasPurchased`), one review per product
 - [ ] 3. Admin review list with hide/show (`/admin/reviews`)
 - [ ] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
 
@@ -60,10 +60,11 @@ Star ratings and written reviews on the product page. Only customers who bought 
 
 ## Setup and testing
 - Manual test: open any seeded product and check the Reviews section
-- Automated tests: `php artisan test tests/Feature/Reviews/ReviewFormTest.php`
+- Automated tests: `php artisan test tests/Feature/Reviews`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-12 | Add review submission form and rating validation (`POST /products/{product}/reviews`) | — | @cedillajanine |
+| 2026-12-12 | Enforce buyer-only and one-review-per-product guards | — | @cedillajanine |
