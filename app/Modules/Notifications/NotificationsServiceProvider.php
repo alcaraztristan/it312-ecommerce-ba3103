@@ -3,8 +3,12 @@
 namespace App\Modules\Notifications;
 
 use App\Contracts\NotificationServiceInterface;
+use App\Events\OrderCancelled;
 use App\Events\OrderPlaced;
+use App\Events\PaymentConfirmed;
+use App\Modules\Notifications\Listeners\SendOrderCancelledEmail;
 use App\Modules\Notifications\Listeners\SendOrderPlacedEmail;
+use App\Modules\Notifications\Listeners\SendPaymentConfirmedEmail;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Providers\ModuleServiceProvider;
 
@@ -21,6 +25,8 @@ class NotificationsServiceProvider extends ModuleServiceProvider
 
     protected array $listen = [
         OrderPlaced::class => SendOrderPlacedEmail::class,
-        // TODO (Notifications team): PaymentConfirmed, OrderCancelled, OrderShipped, StockLow
+        PaymentConfirmed::class => SendPaymentConfirmedEmail::class,
+        OrderCancelled::class => SendOrderCancelledEmail::class,
+        // TODO (Notifications team): OrderShipped, StockLow
     ];
 }
