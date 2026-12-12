@@ -4,6 +4,7 @@ namespace App\Modules\Notifications\Services;
 
 use App\Contracts\NotificationServiceInterface;
 use App\Models\User;
+use App\Modules\Notifications\Mail\OrderNotificationMail;
 use App\Modules\Notifications\Models\NotificationLog;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -13,11 +14,13 @@ class NotificationService implements NotificationServiceInterface
     public function send(User $user, string $template, array $data = []): void
     {
         try {
-            // TODO (Notifications team): replace this plain-text mail with one Mailable + Blade template per $template
             // TODO (Notifications team): queue the mail (implements ShouldQueue) so checkout is not slowed down
-            Mail::raw($this->plainText($template, $data), function ($message) use ($user, $template) {
-                $message->to($user->email)->subject($this->subject($template));
-            });
+            Mail::to($user->email)->send(new OrderNotificationMail(
+                template: $template,
+                emailSubject: $this->subject($template, $data),
+                data: $data,
+                recipientName: $user->name,
+            ));
 
             $this->log($user, $template, $data, 'sent');
         } catch (Throwable $e) {
@@ -25,20 +28,19 @@ class NotificationService implements NotificationServiceInterface
         }
     }
 
-    private function subject(string $template): string
+    private function subject(string $template, array $data = []): string
     {
-        return match ($template) {
-            'order_placed' => 'We received your order',
-            // TODO (Notifications team): payment_confirmed, order_cancelled, order_shipped, stock_low
-            default => 'Update from '.config('app.name'),
-        };
-    }
+        $orderSuffix = isset($data['order_number']) && $data['order_number'] !== ''
+            ? " ({$data['order_number']})"
+            : '';
 
-    private function plainText(string $template, array $data): string
-    {
         return match ($template) {
-            'order_placed' => "Thank you! Your order {$data['order_number']} totaling PHP {$data['total']} was received.",
-            default => 'You have a new update.',
+            'order_placed' => 'We received your order'.$orderSuffix,
+            'payment_confirmed' => 'Payment receipt for your order'.$orderSuffix,
+            'order_cancelled' => 'Your order has been cancelled'.$orderSuffix,
+            'order_shipped' => 'Your order has shipped'.$orderSuffix,
+            'stock_low' => 'Low stock alert'.(isset($data['product_name']) && $data['product_name'] !== '' ? ": {$data['product_name']}" : ''),
+            default => 'Update from '.config('app.name'),
         };
     }
 
