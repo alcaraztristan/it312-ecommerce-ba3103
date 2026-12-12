@@ -5,17 +5,22 @@ namespace App\Modules\Dashboard\Http\Controllers;
 use App\Contracts\InventoryServiceInterface;
 use App\Contracts\ReportServiceInterface;
 use App\Http\Controllers\Controller;
+use App\Modules\Dashboard\Services\ReportService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
-    public function index(ReportServiceInterface $reports, InventoryServiceInterface $inventory)
+    public function index(ReportService $reports, InventoryServiceInterface $inventory)
     {
         $summary = $reports->salesSummary();
         $lowStock = $inventory->lowStock(); // empty until Inventory team implements it
 
-        return view('dashboard::index', compact('summary', 'lowStock'));
+        $today = now()->toImmutable()->startOfDay();
+        $dailySales = $reports->dailySales($today->subDays(29), $today);
+
+        return view('dashboard::index', compact('summary', 'lowStock', 'dailySales'));
     }
 
     public function report(Request $request, ReportServiceInterface $reports)
@@ -23,7 +28,26 @@ class DashboardController extends Controller
         $dates = $this->validatedDates($request);
         $summary = $reports->salesSummary($dates['from'] ?? null, $dates['to'] ?? null);
 
-        return view('dashboard::reports.sales', compact('summary', 'dates'));
+        $previousPeriod = null;
+
+        if (isset($dates['from'], $dates['to'])) {
+            $from = CarbonImmutable::parse($dates['from']);
+            $to = CarbonImmutable::parse($dates['to']);
+            $days = (int) $from->diffInDays($to) + 1;
+            $previousFrom = $from->subDays($days)->toDateString();
+            $previousTo = $from->subDay()->toDateString();
+            $previousSummary = $reports->salesSummary($previousFrom, $previousTo);
+
+            $previousPeriod = [
+                'from' => $previousFrom,
+                'to' => $previousTo,
+                'average_order_value' => $previousSummary['order_count'] > 0
+                    ? $previousSummary['average_order_value']
+                    : null,
+            ];
+        }
+
+        return view('dashboard::reports.sales', compact('summary', 'dates', 'previousPeriod'));
     }
 
     public function export(Request $request, ReportServiceInterface $reports): StreamedResponse
