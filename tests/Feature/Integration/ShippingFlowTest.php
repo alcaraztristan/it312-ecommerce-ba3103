@@ -16,8 +16,7 @@ use Tests\TestCase;
  * Flow: paid order -> admin marks shipment shipped -> order becomes shipped -> tracking email logged -> customer tracking page loads (owner only).
  * Modules: Orders (Group 4), Shipping (Group 9), Notifications (Group 9).
  *
- * Shipping Must 1-4 (#93, #91) are merged; skipped until Notifications OrderShipped (#26) merges into develop.
- * Remove the markTestSkipped() line once those dependencies land.
+ * Enabled after Shipping Must 1-4 (#93, #91) and Notifications OrderShipped (#99) merged.
  */
 class ShippingFlowTest extends TestCase
 {
@@ -27,7 +26,6 @@ class ShippingFlowTest extends TestCase
 
     public function test_shipping_an_order_updates_status_notifies_customer_and_shows_tracking(): void
     {
-        $this->markTestSkipped('Enable after Shipping team Must 2-4 and Notifications team Must 2 are merged.');
 
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $otherUser = User::factory()->create(['role' => 'customer']);
