@@ -68,3 +68,4 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | | Starter code from instructor | — | Instructor |
 | 2026-12-12 | Add review submission form and rating validation (`POST /products/{product}/reviews`) | — | @cedillajanine |
 | 2026-12-12 | Enforce buyer-only and one-review-per-product guards | — | @cedillajanine |
+| 2026-12-12 | Add query, creation, and moderation methods to `ReviewService` (Part of #32) | — | @francinekim2 |
