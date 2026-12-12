@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 /**
- * TEMPLATE for Platform team (Stretch - Issue #34).
+ * Platform team integration test (Stretch - Issue #34).
  *
  * Flow: order drops stock to/below threshold -> StockLow fired -> InventoryServiceInterface::lowStock() returns product -> admin stock alert email logged.
  * Modules: Orders (Group 4), Inventory (Inventory team), Dashboard (Dashboard team), Notifications (Group 9).
  *
- * It is skipped until Inventory Must 2, Dashboard, and Notifications Must 3 are merged. Remove the markTestSkipped() line then.
+ * Enabled after Inventory Must 2, Dashboard, and Notifications Must 3 (#99) merged.
  */
 class LowStockAlertFlowTest extends TestCase
 {
@@ -26,8 +26,6 @@ class LowStockAlertFlowTest extends TestCase
 
     public function test_order_dropping_stock_to_threshold_fires_stock_low_and_logs_admin_alert(): void
     {
-        $this->markTestSkipped('Enable after Inventory Must 2, Dashboard, and Notifications Must 3 are merged.');
-
         // Arrange: a product just above the low-stock threshold
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $admin = User::where('email', 'admin@shop.test')->firstOrFail();
