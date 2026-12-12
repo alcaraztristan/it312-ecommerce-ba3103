@@ -16,7 +16,7 @@ use Tests\TestCase;
  * Flow: paid order -> admin marks shipment shipped -> order becomes shipped -> tracking email logged -> customer tracking page loads (owner only).
  * Modules: Orders (Group 4), Shipping (Group 9), Notifications (Group 9).
  *
- * Skipped until Shipping Must 2-4 and Notifications Must 2 are merged into develop.
+ * Shipping Must 1-4 (#93, #91) are merged; skipped until Notifications OrderShipped (#26) merges into develop.
  * Remove the markTestSkipped() line once those dependencies land.
  */
 class ShippingFlowTest extends TestCase
