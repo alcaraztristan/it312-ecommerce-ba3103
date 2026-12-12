@@ -11,12 +11,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * TEMPLATE for Platform team (Stretch - Issue #34).
+ * Platform integration test (Stretch - Issue #34).
  *
  * Flow: non-buyer gets 403 -> delivered buyer posts rating 1-5 -> review shows on product page -> admin hides review on /admin/reviews.
  * Modules: Orders (Group 4), Catalog (Group 2), Reviews (Group 8).
  *
- * It is skipped until Reviews Must 1-3 are merged into develop. Remove the markTestSkipped() line then.
+ * Enabled after Reviews Must 1-4 (#94, #96, #103, #104) merged into develop.
  */
 class BuyerOnlyReviewFlowTest extends TestCase
 {
@@ -26,8 +26,6 @@ class BuyerOnlyReviewFlowTest extends TestCase
 
     public function test_only_delivered_buyers_can_review_and_admin_can_hide_reviews(): void
     {
-        $this->markTestSkipped('Enable after Reviews Must 1-3 are merged.');
-
         // Arrange: a non-buyer customer, a buyer customer, an admin, and a seeded product
         $nonBuyer = User::factory()->create(['role' => 'customer']);
         $buyer = User::factory()->create(['role' => 'customer']);
