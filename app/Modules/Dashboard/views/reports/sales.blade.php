@@ -26,6 +26,30 @@
     <div class="rounded bg-white p-4 shadow"><p class="text-sm text-gray-500">Average order value</p><p class="text-2xl font-bold">₱{{ number_format($summary['average_order_value'], 2) }}</p></div>
 </div>
 
+<section class="mb-6 rounded bg-white p-4 shadow" aria-labelledby="previous-period-heading">
+    <h2 id="previous-period-heading" class="mb-2 font-semibold">Average order value compared with the previous period</h2>
+    @if ($previousPeriod === null)
+        <p class="text-sm text-gray-500">Select both dates to compare with the previous period.</p>
+    @else
+        <p class="text-sm text-gray-500">Previous period: {{ $previousPeriod['from'] }} to {{ $previousPeriod['to'] }}</p>
+        @if ($previousPeriod['average_order_value'] === null)
+            <p class="mt-1 text-sm">No orders in the previous period.</p>
+        @else
+            <p class="mt-1 text-sm">Previous average order value: <strong>₱{{ number_format($previousPeriod['average_order_value'], 2) }}</strong></p>
+            @if ($summary['order_count'] === 0)
+                <p class="text-sm">No orders in the selected period.</p>
+            @else
+                @php($difference = round($summary['average_order_value'] - $previousPeriod['average_order_value'], 2))
+                @if ($difference == 0)
+                    <p class="text-sm">Same average order value as the previous period.</p>
+                @else
+                    <p class="text-sm">₱{{ number_format(abs($difference), 2) }} {{ $difference > 0 ? 'higher' : 'lower' }} than the previous period.</p>
+                @endif
+            @endif
+        @endif
+    @endif
+</section>
+
 <div class="grid gap-6 md:grid-cols-2">
     <section class="rounded bg-white p-4 shadow">
         <h2 class="mb-2 font-semibold">Orders by status</h2>
