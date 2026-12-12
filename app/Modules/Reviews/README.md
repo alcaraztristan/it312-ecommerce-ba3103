@@ -6,7 +6,7 @@
 ## Team — Group 8
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
+| Group GitHub account | `@cedillajanine` |
 | Members | 3 (names are in the class tracker) |
 
 ## Scope
@@ -23,7 +23,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 > - [x] Seeded sample reviews; `OrderServiceInterface::hasPurchased()` is ready to use
 
 **Your work: Must items (graded)**
-- [ ] 1. Review form and `POST /products/{product}/reviews` with validation (rating 1–5)
+- [x] 1. Review form and `POST /products/{product}/reviews` with validation (rating 1–5)
 - [ ] 2. Only buyers can review (`hasPurchased`), one review per product
 - [ ] 3. Admin review list with hide/show (`/admin/reviews`)
 - [ ] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
@@ -54,13 +54,16 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | `reviews` | product_id, user_id, rating, comment, is_approved | `database/migrations/2026_01_02_001200_create_reviews_table.php` |
 
 ## Routes
-None yet.
+| Method | URI | Name | Middleware | Controller |
+| --- | --- | --- | --- | --- |
+| `POST` | `/products/{product}/reviews` | `reviews.store` | `auth` | `ReviewController@store` |
 
 ## Setup and testing
 - Manual test: open any seeded product and check the Reviews section
-- Automated tests:
+- Automated tests: `php artisan test tests/Feature/Reviews/ReviewFormTest.php`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Add review submission form and rating validation (`POST /products/{product}/reviews`) | — | @cedillajanine |
