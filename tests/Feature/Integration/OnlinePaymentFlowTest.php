@@ -18,8 +18,7 @@ use Tests\TestCase;
  * Flow: customer checks out online -> gateway sends signed webhook -> payment & order marked paid -> receipt email logged.
  * Modules: Orders (Group 4), Payments (Group 6), Notifications (Group 9).
  *
- * Skipped until Payments Must 2-3 and Notifications Must 2 are merged into develop.
- * Remove the markTestSkipped() line once those dependencies land.
+ * Enabled after Payments Must 1-4 (#56, #63, #84, #86, #87) and Notifications PaymentConfirmed (#90) merged.
  */
 class OnlinePaymentFlowTest extends TestCase
 {
@@ -29,7 +28,6 @@ class OnlinePaymentFlowTest extends TestCase
 
     public function test_online_payment_webhook_marks_order_paid_and_logs_receipt(): void
     {
-        $this->markTestSkipped('Enable after Payments team Must 2-3 and Notifications team Must 2 are merged.');
 
         Http::fake([
             '*/v1/checkouts' => Http::response([
