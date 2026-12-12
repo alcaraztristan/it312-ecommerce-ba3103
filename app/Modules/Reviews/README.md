@@ -25,7 +25,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 **Your work: Must items (graded)**
 - [x] 1. Review form and `POST /products/{product}/reviews` with validation (rating 1–5)
 - [x] 2. Only buyers can review (`hasPurchased`), one review per product
-- [ ] 3. Admin review list with hide/show (`/admin/reviews`)
+- [x] 3. Admin review list with hide/show (`/admin/reviews`)
 - [ ] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -57,6 +57,8 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | Method | URI | Name | Middleware | Controller |
 | --- | --- | --- | --- | --- |
 | `POST` | `/products/{product}/reviews` | `reviews.store` | `auth` | `ReviewController@store` |
+| `GET` | `/admin/reviews` | `admin.reviews.index` | `auth`, `admin` | `AdminReviewController@index` |
+| `PATCH` | `/admin/reviews/{review}/toggle` | `admin.reviews.toggle` | `auth`, `admin` | `AdminReviewController@toggle` |
 
 ## Setup and testing
 - Manual test: open any seeded product and check the Reviews section
@@ -69,3 +71,4 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | 2026-12-12 | Add review submission form and rating validation (`POST /products/{product}/reviews`) | — | @cedillajanine |
 | 2026-12-12 | Enforce buyer-only and one-review-per-product guards | — | @cedillajanine |
 | 2026-12-12 | Add query, creation, and moderation methods to `ReviewService` (Part of #32) | — | @francinekim2 |
+| 2026-12-12 | Add admin review moderation list and hide/show toggle (`Closes #31`) | — | @Angel27-lab |
