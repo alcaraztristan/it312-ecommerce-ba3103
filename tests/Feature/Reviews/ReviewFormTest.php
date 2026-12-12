@@ -4,6 +4,7 @@ namespace Tests\Feature\Reviews;
 
 use App\Models\User;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Reviews\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -32,6 +33,7 @@ class ReviewFormTest extends TestCase
     {
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $product = Product::where('slug', 'sagada-coffee-500g')->firstOrFail();
+        $this->createOrderFor($customer, $product, Order::PAID);
 
         $response = $this->actingAs($customer)
             ->from(route('catalog.show', $product))
@@ -57,6 +59,7 @@ class ReviewFormTest extends TestCase
     {
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $product = Product::where('slug', 'sagada-coffee-500g')->firstOrFail();
+        $this->createOrderFor($customer, $product, Order::PAID);
 
         $invalidPayloads = [
             ['rating' => 0, 'comment' => 'Too low'],
@@ -86,6 +89,7 @@ class ReviewFormTest extends TestCase
             'password' => 'password',
             'role' => 'customer',
         ]);
+        $this->createOrderFor($reviewer, $product, Order::PAID);
 
         $this->actingAs($reviewer)
             ->from(route('catalog.show', $product))
@@ -101,5 +105,27 @@ class ReviewFormTest extends TestCase
             ->assertSee('4.5 / 5 from 2 review(s)')
             ->assertSee('Maria Clara')
             ->assertSee('Balanced roast, arrived fresh.');
+    }
+
+    private function createOrderFor(User $user, Product $product, string $status): Order
+    {
+        $order = Order::create([
+            'user_id' => $user->id,
+            'status' => $status,
+            'subtotal' => $product->price,
+            'discount' => 0,
+            'shipping_fee' => 0,
+            'total' => $product->price,
+            'payment_method' => 'cod',
+        ]);
+
+        $order->items()->create([
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+        ]);
+
+        return $order;
     }
 }
