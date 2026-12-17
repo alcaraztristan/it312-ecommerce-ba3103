@@ -30,7 +30,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 - [x] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Email verification
+- [x] Email verification
 - [x] Admin user list with role change
 
 ## Interface provided — `App\Contracts\UserServiceInterface`
@@ -77,7 +77,7 @@ None.
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests: `php artisan test --filter=AddressBookTest`, `--filter=UserDefaultAddressTest`, `--filter=PasswordResetTest`, `--filter=ProfileTest` and `--filter=AuthTest`and `--filter=AdminUserListTest`
+- Automated tests: `php artisan test --filter=AddressBookTest`, `--filter=UserDefaultAddressTest`, `--filter=PasswordResetTest`, `--filter=ProfileTest` and `--filter=AuthTest`and `--filter=AdminUserListTest` and `--filter=EmailVerificationTest`
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -90,3 +90,4 @@ None.
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
 | 2026-12-11 | Admin user list with role change, with tests | #85 | Sonn Ivan Añes |
 | 2026-12-17 | Email verification backend: `User` implements `MustVerifyEmail`, verify routes, notice page, verification email on register | #108 | Jedrick Caisip |
+| 2026-12-17 | Email verification tests and unverified-email notice on the profile page | #109 | Mark David Masambal |
