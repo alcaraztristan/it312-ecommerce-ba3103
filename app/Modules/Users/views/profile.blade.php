@@ -6,6 +6,15 @@
 <div class="max-w-md mx-auto space-y-6">
     <div class="bg-white rounded shadow p-6">
         <h1 class="text-xl font-bold mb-4">My account</h1>
+            @unless ($user->hasVerifiedEmail())
+            <div class="bg-yellow-50 border border-yellow-300 text-yellow-800 text-sm rounded p-3 mb-4">
+                <p>Your email address is not verified.</p>
+                <form method="POST" action="{{ route('verification.send') }}" class="mt-2">
+                    @csrf
+                    <button type="submit" class="underline">Resend verification email</button>
+                </form>
+            </div>
+        @endunless
         <form method="POST" action="{{ route('account.update') }}" class="space-y-4">
             @csrf
             @method('PUT')

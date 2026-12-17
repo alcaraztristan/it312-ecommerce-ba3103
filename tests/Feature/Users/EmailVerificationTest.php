@@ -111,4 +111,22 @@ class EmailVerificationTest extends TestCase
 
         Notification::assertNothingSent();
     }
+    
+    public function test_profile_page_shows_a_notice_for_unverified_users(): void
+    {
+        $user = $this->unverifiedUser();
+
+        $this->actingAs($user)->get(route('account.edit'))
+            ->assertOk()
+            ->assertSee('Your email address is not verified.');
+    }
+
+    public function test_profile_page_has_no_notice_for_verified_users(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)->get(route('account.edit'))
+            ->assertOk()
+            ->assertDontSee('Your email address is not verified.');
+    }
 }
