@@ -90,4 +90,4 @@ None.
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
 | 2026-12-11 | Admin user list with role change, with tests | #85 | Sonn Ivan Añes |
 | 2026-12-17 | Email verification backend: `User` implements `MustVerifyEmail`, verify routes, notice page, verification email on register | #108 | Jedrick Caisip |
-| 2026-12-17 | Email verification tests and unverified-email notice on the profile page | TBD | Mark David Masambal |
+| 2026-12-17 | Email verification tests and unverified-email notice on the profile page | #109 | Mark David Masambal |
