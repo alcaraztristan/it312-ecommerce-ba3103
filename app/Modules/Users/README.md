@@ -70,6 +70,9 @@ None.
 | POST | `/reset-password` | `PasswordResetController@reset` | guest |
 | GET | `/admin/users` | `UserAdminController@index` | auth, admin |
 | PATCH | `/admin/users/{user}/role` | `UserAdminController@updateRole` | auth, admin |
+| GET | `/email/verify` | `EmailVerificationController@notice` | auth |
+| GET | `/email/verify/{id}/{hash}` | `EmailVerificationController@verify` | auth, signed |
+| POST | `/email/verification-notification` | `EmailVerificationController@send` | auth, throttle:6,1 |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
@@ -86,3 +89,4 @@ None.
 | 2026-12-03 | Profile page (name, email, password), with tests | #41 | Sonn Ivan Añes |
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
 | 2026-12-11 | Admin user list with role change, with tests | #85 | Sonn Ivan Añes |
+| 2026-12-17 | Email verification backend: `User` implements `MustVerifyEmail`, verify routes, notice page, verification email on register | #108 | Jedrick Caisip |

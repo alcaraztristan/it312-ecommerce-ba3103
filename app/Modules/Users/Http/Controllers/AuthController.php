@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Auth\Events\Registered;
 
 class AuthController extends Controller
 {
@@ -45,6 +46,8 @@ class AuthController extends Controller
         ]);
 
         $user = User::create($data + ['role' => 'customer']);
+
+        event(new Registered($user));
 
         Auth::login($user);
         $request->session()->regenerate();

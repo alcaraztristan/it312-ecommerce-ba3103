@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Users\Http\Controllers\EmailVerificationController;
 use App\Modules\Users\Http\Controllers\AddressController;
 use App\Modules\Users\Http\Controllers\AuthController;
 use App\Modules\Users\Http\Controllers\PasswordResetController;
@@ -29,6 +30,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/password', [ProfileController::class, 'updatePassword'])->name('account.password');
     Route::resource('/account/addresses', AddressController::class)
         ->except('show');
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')->name('verification.send');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
